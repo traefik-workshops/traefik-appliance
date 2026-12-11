@@ -111,10 +111,11 @@ A VM never updates itself. To run a new version, replace the VMs with a
 
 New versions appear on the
 [releases page](https://github.com/traefik-workshops/traefik-appliance/releases).
-Most come from a daily workflow: when Traefik Proxy, Traefik Hub or git-sync
-has a new release in the same major version, the workflow tests it, increments
-the last number of the appliance version, and publishes a release without a
-person. [Automatic updates](development.md#automatic-updates) has the details.
+Many come from an update workflow that a maintainer starts: when Traefik
+Proxy, Traefik Hub or git-sync has a new release in the same major version,
+the workflow tests it, increments the last number of the appliance version,
+and publishes a release. [Update workflow](development.md#update-workflow)
+has the details.
 
 Before a rollout:
 

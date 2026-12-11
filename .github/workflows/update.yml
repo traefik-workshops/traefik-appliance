@@ -1,11 +1,12 @@
-# Each day, look for a new release of each pinned container image: Traefik
-# Proxy, Traefik Hub and git-sync, in the same major version. When there is
-# one, pin it, update nixpkgs, run all checks, and publish a new release.
+# Look for a new release of each pinned container image: Traefik Proxy,
+# Traefik Hub and git-sync, in the same major version. When there is one, pin
+# it, update nixpkgs, run all checks, and publish a new release.
+#
+# A maintainer starts this workflow by hand. The daily schedule is off until
+# the workflow opens a pull request instead of publishing a release itself.
 name: update
 
 on:
-  schedule:
-    - cron: "23 5 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

@@ -77,9 +77,8 @@ as `v0.1.0-alpha.3`, gives a pre-release.
 The release workflow does not run the VM tests, and it does not check that CI
 passed on the tagged commit. Tag a commit on which CI is green.
 
-## Automatic updates
+## Update workflow
 
-Each day at 05:23 UTC,
 [`update.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/update.yml)
 looks for a newer release of Traefik Proxy, Traefik Hub and git-sync in the
 same major version. If there is one, it:
@@ -93,6 +92,10 @@ same major version. If there is one, it:
 
 GitHub starts no workflow for a push made with the workflow token, so
 `release.yml` does not build the same tag again.
+
+A maintainer starts the workflow by hand. It ran each day until 2026-12-11;
+the schedule stays off until the workflow opens a pull request for a person to
+merge, instead of publishing a release itself.
 
 The workflow stops when no image has a new release, so nixpkgs moves only with
 an image update or with a release that a maintainer makes. A new major
