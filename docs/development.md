@@ -91,9 +91,10 @@ pre-commit run --all-files
 ```
 
 [`pre-commit.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/pre-commit.yml)
-runs the same hooks on all the files for each push and pull request. It also
-checks all the commit messages, and scans all the commits with gitleaks. A
-commit made with `git commit --no-verify` does not pass this check.
+runs the lint hooks on all the files for each push and pull request. It skips
+the two test hooks, because the `ci` workflow runs these tests. It also checks
+all the commit messages, and scans all the commits with gitleaks. A commit
+made with `git commit --no-verify` does not pass this check.
 
 An example in the documentation can show a private key. Put a placeholder in
 angle brackets, such as `<the private key>`, on the line after the `BEGIN`

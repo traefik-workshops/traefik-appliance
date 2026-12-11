@@ -45,6 +45,9 @@ jobs:
           key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
 
       - name: Run the hooks on all files
+        # The ci workflow runs the tests with the inputs that flake.lock pins.
+        env:
+          SKIP: pytest,module-shell-tests
         run: uvx --from "$PRE_COMMIT" pre-commit run --all-files --show-diff-on-failure
 
       - name: Check the commit messages
