@@ -91,7 +91,14 @@ fixes. Nothing scans the OS packages from nixpkgs.
 ## Continuous integration
 
 [`ci.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/ci.yml) runs `nix flake check` for each push
-to a branch and for each pull request.
+to a branch and for each pull request. The checks also build the documentation
+site, and a broken link or anchor in `docs/` makes them fail.
+
+[`docs.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/docs.yml)
+publishes the site on
+[GitHub Pages](https://traefik-workshops.github.io/traefik-appliance/) when a
+push to `main` changes `docs/`. [Zensical](https://zensical.org/) builds it from
+the Markdown pages in `docs/` and the settings in `zensical.toml`.
 
 ## Build and test
 

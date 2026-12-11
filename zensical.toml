@@ -1,0 +1,50 @@
+# The documentation site: https://traefik-workshops.github.io/traefik-appliance/
+# .github/workflows/docs.yml builds it with the Zensical of nixpkgs.
+[project]
+site_name = "Traefik appliance"
+site_description = "A versioned NixOS VM that runs Traefik Proxy or Traefik Hub, with its configuration from Git."
+site_url = "https://traefik-workshops.github.io/traefik-appliance/"
+site_author = "Traefik Labs"
+copyright = "Traefik Labs"
+repo_url = "https://github.com/traefik-workshops/traefik-appliance"
+repo_name = "traefik-workshops/traefik-appliance"
+edit_uri = "edit/main/docs/"
+docs_dir = "docs"
+site_dir = "site"
+nav = [
+  { "Home" = "README.md" },
+  { "Parameters" = "parameters.md" },
+  { "Configuration repository" = "configuration.md" },
+  { "Certificates" = "certificates.md" },
+  { "Deploy on Nutanix AHV" = "nutanix.md" },
+  { "Examples" = "examples/README.md" },
+  { "Operations" = "operations.md" },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.top",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "cyan"
+accent = "cyan"
+toggle = { icon = "lucide/moon", name = "Dark theme" }
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "cyan"
+accent = "cyan"
+toggle = { icon = "lucide/sun", name = "Light theme" }
+
+[project.validation]
+invalid_links = true
+invalid_link_anchors = true

@@ -42,7 +42,7 @@ Copy its content to the root of a new Git repository.
 | [static/traefik.yaml](config-repo/static/traefik.yaml) | The static file: the entry point `websecure` on port 443 with TLS, the log and the access log. |
 | [dynamic/app.yaml](config-repo/dynamic/app.yaml) | A router for `app.example.org` with the middleware `appliance@file`, and a service with two servers. |
 | [dynamic/tls.sops.yaml](config-repo/dynamic/tls.sops.yaml) | The certificate of `app.example.org` before the SOPS encryption. |
-| [.sops.yaml](config-repo/.sops.yaml) | The SOPS rule: encrypt only `certFile` and `keyFile`, for the age key of the appliances. |
+| [.sops.yaml](https://github.com/traefik-workshops/traefik-appliance/blob/main/docs/examples/config-repo/.sops.yaml) | The SOPS rule: encrypt only `certFile` and `keyFile`, for the age key of the appliances. |
 
 To use it:
 

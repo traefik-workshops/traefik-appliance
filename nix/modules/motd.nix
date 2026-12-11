@@ -10,7 +10,7 @@ in
 {
   options.appliance.docsUrl = lib.mkOption {
     type = lib.types.str;
-    default = "https://github.com/traefik-workshops/traefik-appliance/tree/main/docs";
+    default = "https://traefik-workshops.github.io/traefik-appliance/";
     description = "The documentation link that the login messages show.";
   };
 

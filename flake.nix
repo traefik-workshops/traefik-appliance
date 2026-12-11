@@ -39,6 +39,17 @@
           partitionTableType = "legacy";
           copyChannel = false;
         };
+        # The documentation site. .github/workflows/docs.yml publishes it.
+        # --strict stops the build at a broken link or anchor.
+        docs-site =
+          pkgs.runCommand "traefik-appliance-docs" { nativeBuildInputs = [ pkgs.zensical ]; }
+            ''
+              cp -r ${./docs} docs
+              cp ${./zensical.toml} zensical.toml
+              chmod -R u+w docs
+              HOME=$TMPDIR zensical build --clean --strict
+              cp -r site $out
+            '';
         default = self.packages.${system}.qcow2;
       };
 
@@ -59,6 +70,7 @@
               touch $out
             '';
         pytest = appliance-py;
+        docs = self.packages.${system}.docs-site;
         boot = import ./nix/tests/boot.nix { inherit pkgs; };
         config = import ./nix/tests/config.nix { inherit pkgs; };
         shutdown = import ./nix/tests/shutdown.nix { inherit pkgs; };

@@ -103,6 +103,8 @@ Git repository ───(each period)───▶ appliance VM
 
 ## 📚 Documentation
 
+Read it on the [documentation site](https://traefik-workshops.github.io/traefik-appliance/), or here in [`docs/`](docs/README.md).
+
 | | Page | Read it to |
 | --- | --- | --- |
 | 🎛️ | [Parameters](docs/parameters.md) | write the cloud-init document of the VMs. |
