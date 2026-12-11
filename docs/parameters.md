@@ -65,7 +65,7 @@ private certificate authority (CA), SOPS, and TLS files. It also has
 | `config.git.auth.token` | none | a token | A token for an `https://` URL. Git sends it with the user name `appliance`. |
 | `config.git.auth.ssh_key` | none | PEM text | An SSH private key for an SSH URL. |
 | `config.git.auth.known_hosts` | none | `git.example.org ssh-ed25519 AAAA...` | Required with `ssh_key`. |
-| `config.git.sops.age_key` | none | `AGE-SECRET-KEY-1...` | The age key that decrypts the SOPS files of the repository. See [Certificates](certificates.md#2-sops-in-git). |
+| `config.git.sops.age_key` | none | `AGE-SECRET-KEY-PQ-1...` | The age key that decrypts the SOPS files of the repository: a post-quantum key (`AGE-SECRET-KEY-PQ-1`) or an X25519 key (`AGE-SECRET-KEY-1`). Necessary if `sops` is set. See [Certificates](certificates.md#2-sops-in-git). |
 | `traefik.hub_token` | none | a token | Selects Traefik Hub. |
 | `traefik.shutdown_timeout` | `30s` | `45s` | The time that open requests get at a shutdown. |
 | `otlp.endpoint` | none | `https://otel.example.org:4318` | The OTLP/HTTP endpoint for logs, access logs and metrics. |

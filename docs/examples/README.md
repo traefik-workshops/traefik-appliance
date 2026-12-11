@@ -1,7 +1,7 @@
 # Examples
 
 Each example is a real file. Copy it, and replace each `<...>` value. The
-values `AAAA...` and `AGE-SECRET-KEY-1...` are also placeholders.
+values `AAAA...`, `AGE-SECRET-KEY-PQ-1...` and `AGE-SECRET-KEY-1...` are also placeholders.
 
 > Do not commit a cloud-init document with real values. It holds secrets.
 

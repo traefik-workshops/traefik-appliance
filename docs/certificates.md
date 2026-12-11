@@ -54,7 +54,9 @@ that, a rotation is a commit.
 How it works:
 
 - A file under `dynamic/` with a name that ends in `.sops.yaml` or `.sops.yml`
-  is a SOPS file.
+  is a SOPS file. Upper case and lower case are the same, as for the file
+  extensions in Traefik. A file with the name `.sops.yaml` only is the
+  configuration of sops. The appliance does not decrypt it.
 - At each sync, the appliance decrypts each SOPS file into the same name without
   `.sops`. For example, `dynamic/tls.sops.yaml` gives `dynamic/tls.yaml`.
 - Then the normal checks and the hot reload run, as for each commit.
@@ -62,6 +64,14 @@ How it works:
   revision continues to serve, and `X-Appliance-Config-Refused` shows the
   commit.
 - A file under `static/` cannot be a SOPS file.
+- The appliance also refuses the revision in these cases:
+  - the VMs have no age key;
+  - a SOPS file is a symbolic link;
+  - the decrypted name already exists, for example `tls.sops.yaml` and
+    `tls.yaml` in the same directory;
+  - a file holds SOPS metadata, but its name does not end in `.sops.yaml` or
+    `.sops.yml`;
+  - sops does not finish within 30 s.
 
 Traefik accepts the PEM content inline in `certFile` and `keyFile`. Thus one
 SOPS file holds the certificate and its private key.
@@ -79,6 +89,10 @@ Do these steps in the root of the configuration repository.
 
    The command writes the secret key to the file, and shows the public key
    (`age1...`). Do not commit the file.
+
+   age 1.4 makes a post-quantum key by default. Its public key starts with
+   `age1pq1` and is long. The appliance accepts post-quantum keys and X25519
+   keys.
 
 2. Put the public key in `.sops.yaml`:
 
@@ -119,7 +133,8 @@ Do these steps in the root of the configuration repository.
    sops finds `.sops.yaml` in the current directory or in a parent directory.
 
 5. Give the secret key to the VMs in `config.git.sops.age_key`. The secret key
-   is the line of `appliance.agekey` that starts with `AGE-SECRET-KEY-1`:
+   is the line of `appliance.agekey` that starts with `AGE-SECRET-KEY-PQ-1`
+   (post-quantum key) or `AGE-SECRET-KEY-1` (X25519 key):
 
    ```yaml
    traefik_appliance:
