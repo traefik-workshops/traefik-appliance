@@ -11,11 +11,11 @@ users:
 
 write_files:
   - path: /var/lib/appliance/secrets/edge.crt
-    permissions: "0600"
+    permissions: "0640"
     content: |
       <PEM certificate chain>
   - path: /var/lib/appliance/secrets/edge.key
-    permissions: "0600"
+    permissions: "0640"
     content: |
       <PEM private key>
 

@@ -179,12 +179,12 @@ Put the certificate and its private key in `write_files`, in the directory
 ```yaml
 write_files:
   - path: /var/lib/appliance/secrets/app.crt
-    permissions: "0600"
+    permissions: "0640"
     content: |
       -----BEGIN CERTIFICATE-----
       ...
   - path: /var/lib/appliance/secrets/app.key
-    permissions: "0600"
+    permissions: "0640"
     content: |
       -----BEGIN PRIVATE KEY-----
       <the private key of app.example.org>

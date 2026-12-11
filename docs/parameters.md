@@ -39,8 +39,12 @@ authority (CA), SOPS and TLS files, and
 
 ## Keys
 
-`version` is required, and `1` is the only value. A duration is a whole number
-and a unit: `ms`, `s`, `m` or `h`.
+`version` is required, and `1` is the only value. Inside version 1, a new
+release only adds optional keys, so a document that a release accepts stays
+valid for the later releases. An older release can refuse a key that a later
+release added: check the document before you roll back to an older version.
+
+A duration is a whole number and a unit: `ms`, `s`, `m` or `h`.
 
 ### Network
 
@@ -48,10 +52,10 @@ and a unit: `ms`, `s`, `m` or `h`.
 | --- | --- | --- | --- |
 | `network.address` | DHCP | `192.0.2.10/25` | A static address with its prefix length. |
 | `network.gateway` | none | `192.0.2.1` | The default gateway. Used only with `network.address`. |
-| `network.dns` | none | `[192.0.2.2]` | DNS servers. |
+| `network.dns` | none | `[192.0.2.2]` | DNS servers. With DHCP, the VM also uses the DNS servers from DHCP. |
 | `network.search` | none | `[example.org]` | DNS search domains. |
 | `network.routes` | none | `[{to: 192.0.2.128/25, via: 192.0.2.126}]` | Extra routes. |
-| `ntp` | from DHCP, else the NixOS defaults | `[ntp.example.org]` | NTP servers. |
+| `ntp` | the NixOS defaults | `[ntp.example.org]` | NTP servers. They replace the NixOS defaults. With DHCP, the VM also uses the NTP servers from DHCP. |
 
 ### Proxy and CA certificates
 

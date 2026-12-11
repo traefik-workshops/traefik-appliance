@@ -30,8 +30,9 @@ file: see [SOPS in Git](certificates.md#sops-in-git).
 
 Traefik reads each dynamic file as a Go template. When a file contains `{{`,
 the appliance cannot parse it, so it only scans that file for reserved names.
-An error in a template file shows up only when Traefik does not load the
-commit.
+That scan refuses the text `appliance-revision` and each key named
+`appliance`, in any section, for example a service named `appliance`. An
+error in a template file shows up only when Traefik does not load the commit.
 
 ## What happens to a commit
 
@@ -112,7 +113,10 @@ These go live, because Traefik loads the rest of the configuration:
 - a new version of a file that the static file names by path, such as a CA for
   `serversTransport.rootCAs`. Traefik reads that file only when it starts, but
   the appliance compares only the static file, so the VM reports the new
-  revision while Traefik keeps the old content until its next start.
+  revision while Traefik keeps the old content until its next start, for
+  example a reboot. To change such a file, give the new file a new name, and
+  put that name in the static file. This is a static change, so the new file
+  goes live only with a new VM.
 
 ## Response headers
 

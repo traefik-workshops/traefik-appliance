@@ -82,10 +82,9 @@ encrypted, or in a backend with access control.
    cp cloud-config.example.yaml cloud-config.yaml
    ```
 
-2. In `terraform.tfvars`, set `appliance_version` and `image.url` to a
+2. In `terraform.tfvars`, set `appliance_version` and `image.url` to the
    [published release](https://github.com/traefik-workshops/traefik-appliance/releases)
-   (the example names a version that may not exist), and replace each `<...>`
-   value.
+   that you want, and replace each `<...>` value.
 3. In `cloud-config.yaml`, replace each `<...>` value. Leave out `hostname`:
    the module gives each VM its VM name as host name.
 4. List every entry point port of your static file in `ports` now. See
@@ -199,8 +198,8 @@ An apply with a new generation runs these steps:
 
 1. If an image with the same name and checksum exists, and another set or a
    person uploaded it, the module uses it. With `project_ext_id`, the image
-   must also be in that project. Otherwise the module creates one,
-   and Prism Central downloads the URL and checks the SHA-256. The module
+   must also be in that project. Otherwise the module creates one: Prism
+   Central downloads the URL, and the module gives it the SHA-256 to check. The module
    deletes its own upload when the version changes, so going back to an older
    version downloads it again.
 2. It creates the new VMs, with the category.
@@ -313,3 +312,6 @@ change once someone does.
   stops and the old VMs stay.
 - Each VM gets serial port 0 for the console messages; this is not tested on
   AHV yet.
+- Does Prism Central refuse a downloaded image whose SHA-256 is not the one
+  that the module gives? No test shows it yet. Check the download yourself:
+  see [Updates](operations.md#updates).

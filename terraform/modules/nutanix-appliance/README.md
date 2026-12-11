@@ -16,9 +16,9 @@ module "appliance" {
   source = "../../modules/nutanix-appliance"
 
   name              = "edge"
-  appliance_version = "v0.1.0"
+  appliance_version = "v0.1.0-alpha.3"
   image = {
-    url    = "https://github.com/traefik-workshops/traefik-appliance/releases/download/v0.1.0/traefik-appliance-0.1.0-x86_64.qcow2"
+    url    = "https://github.com/traefik-workshops/traefik-appliance/releases/download/v0.1.0-alpha.3/traefik-appliance-0.1.0-alpha.3-x86_64.qcow2"
     sha256 = "<sha256 from SHA256SUMS of the release>"
   }
   cluster_ext_id  = "<cluster>"
@@ -68,9 +68,10 @@ For a new generation, an apply:
       for up to `shutdown_timeout` of `cloud_config` + 60 s;
 5. deletes the old VMs.
 
-A failure in step 3 or 4 stops the apply before step 5, and the old VMs keep
-serving. Fix the input, or go back to the old version, and apply again: the
-apply runs the failed step again.
+A failure in step 3 or 4 stops the apply before step 5. The old VMs keep
+serving, except those whose category the drain already removed in step 4.4.
+Fix the input, or go back to the old version, and apply again: the apply runs
+the failed step again.
 
 `tofu destroy` deletes the whole set and does not drain it.
 
@@ -85,8 +86,9 @@ drain.
 - `{ ext_id }`: the VMs use this image.
 - `{ url, sha256 }`: the module looks for an image named
   `traefik-appliance-<version>` with the same checksum and project, and uses it.
-  Else Prism Central downloads the URL, checks the checksum, and puts the image
-  in the project. The project must be set at creation: a later update does not
+  Else Prism Central downloads the URL and puts the image in the project. The
+  module gives Prism Central the checksum, but no test shows yet that Prism
+  Central refuses a file with another checksum. The project must be set at creation: a later update does not
   change it.
 
 ## Inputs
