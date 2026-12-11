@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Documentation examples with a placeholder between the private key markers"
+targetRules = ["private-key"]
+regexTarget = "match"
+regexes = ['''(?m)PRIVATE KEY-----\s+(\.\.\.|<[^>\n]+>)$''']

@@ -1,0 +1,65 @@
+# .github/workflows/pre-commit.yml runs the same hooks for each push and pull request.
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+        # The examples and the tests hold key markers without a key. gitleaks still scans them.
+        exclude: ^(docs/|src/appliance/tests/)
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 2ca41cc1372d1e939a6a879f18cdc19fc1cac1ce  # frozen: v8.30.0
+    hooks:
+      - id: gitleaks
+      # The hook above scans only the staged changes, so CI scans the history.
+      - id: gitleaks
+        alias: gitleaks-history
+        name: Detect hardcoded secrets in the history
+        # HEAD keeps the other branches of the clone out of the result.
+        entry: gitleaks git --redact --verbose --log-opts=HEAD
+        stages: [manual]
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: a6564f5d57444e123433a5c9af733e3975c77229  # frozen: v0.11.0.1-1
+    hooks:
+      - id: shellcheck
+
+  - repo: https://github.com/Mateusz-Grzelinski/actionlint-py
+    rev: 357f7eec6dec49bf7693dc0dbec30212226d5492  # frozen: v1.7.12.25
+    hooks:
+      - id: actionlint
+
+  - repo: local
+    hooks:
+      - id: no-ai-attribution
+        name: Refuse a line that names an AI as an author or a tool
+        language: pygrep
+        entry: '(?i)^(co-authored-by:.*\b(claude|anthropic|openai|copilot|gemini)\b|\W*generated with\b)'
+        stages: [commit-msg]
+      - id: tofu-fmt
+        name: tofu fmt
+        language: system
+        entry: tofu fmt -check -diff
+        files: \.(tf|tfvars|tftest\.hcl)$
+      - id: pytest
+        name: Python unit tests
+        language: system
+        # --no-project keeps uv from writing uv.lock and an egg-info directory into the tree.
+        entry: uv run --no-project --with pytest --with pyyaml --with jsonschema python -m pytest -q
+        files: ^(src/|schema/|pyproject\.toml$)
+        pass_filenames: false
+      - id: module-shell-tests
+        name: Shell tests of the OpenTofu modules
+        language: system
+        entry: bash -c 'printf "%s\0" terraform/modules/*/tests/*_test.sh | xargs -0 -n1 -P0 bash'
+        files: ^terraform/
+        pass_filenames: false
