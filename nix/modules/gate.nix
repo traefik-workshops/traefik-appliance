@@ -13,6 +13,7 @@
       ExecStopPost = "-${config.appliance.pythonPackage}/bin/appliance-gate --close";
       Restart = "always";
       RestartSec = 1;
+      StandardOutput = "journal+console";
     };
   };
 }

@@ -115,6 +115,9 @@ pkgs.testers.runNixOSTest (
 
       with subtest("invalid"):
           invalid.wait_for_console_text("appliance: invalid parameters: version")
+          invalid.wait_for_console_text("appliance-apply: there are no valid parameters")
+          # The gate starts after nftables, long before the apply step.
+          assert "appliance-gate: closed" in invalid.get_console_log()
           invalid.wait_until_succeeds("ip -4 -o addr show dev eth0 | grep -F 'inet 10.0.2.15/'")
           invalid.fail("systemctl is-active git-sync.service")
           invalid.fail("systemctl is-active traefik.service")

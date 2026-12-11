@@ -43,6 +43,7 @@ let
     RestrictSUIDSGID = true;
     LockPersonality = true;
     SystemCallArchitectures = "native";
+    StandardOutput = "journal+console";
   };
 in
 {
