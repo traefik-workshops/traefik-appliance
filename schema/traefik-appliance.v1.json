@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:traefik-appliance:params:v1",
+  "title": "The traefik_appliance key, schema version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "config"],
+  "properties": {
+    "version": { "const": 1 },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "address": { "type": "string" },
+        "gateway": { "type": "string" },
+        "dns": { "type": "array", "items": { "type": "string" } },
+        "search": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["to", "via"],
+            "properties": {
+              "to": { "type": "string" },
+              "via": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "ntp": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "ca_bundle": { "type": "string" },
+    "proxy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url": { "type": "string", "pattern": "^https?://" },
+        "no_proxy": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "git"],
+      "properties": {
+        "source": { "const": "git" },
+        "git": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url"],
+          "properties": {
+            "url": { "type": "string", "minLength": 1 },
+            "ref": { "type": "string", "minLength": 1 },
+            "path": { "type": "string" },
+            "period": { "$ref": "#/$defs/duration" },
+            "auth": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "token": { "type": "string", "minLength": 1 },
+                "ssh_key": { "type": "string", "minLength": 1 },
+                "known_hosts": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "traefik": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hub_token": { "type": "string", "minLength": 1 },
+        "shutdown_timeout": { "$ref": "#/$defs/duration" }
+      }
+    },
+    "otlp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["endpoint"],
+      "properties": {
+        "endpoint": { "type": "string", "pattern": "^https?://" },
+        "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+        "resource_attributes": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "duration": { "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" }
+  }
+}

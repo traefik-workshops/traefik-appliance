@@ -1,0 +1,19 @@
+{
+  "$reserved": { "$fv": "v4.r0" },
+  "$objectType": "vmm.v4.ahv.config.GetVmApiResponse",
+  "data": {
+    "$reserved": { "$fv": "v4.r0", "ETag": "YXBwbGljYXRpb24vanNvbg==:7" },
+    "$objectType": "vmm.v4.ahv.config.Vm",
+    "extId": "10000000-0000-4000-8000-0000000000b1",
+    "name": "edge-lab-0a1b2c3d-1",
+    "description": "Traefik appliance v0.1.0, set edge-lab, generation 0a1b2c3d, managed by OpenTofu",
+    "powerState": "ON",
+    "categories": [
+      { "$reserved": { "$fv": "v4.r0" }, "$objectType": "vmm.v4.ahv.config.CategoryReference", "extId": "10000000-0000-4000-8000-0000000000c1" },
+      { "$reserved": { "$fv": "v4.r0" }, "$objectType": "vmm.v4.ahv.config.CategoryReference", "extId": "10000000-0000-4000-8000-0000000000c7" }
+    ],
+    "nics": [
+      { "$reserved": { "$fv": "v4.r0" }, "$objectType": "vmm.v4.ahv.config.Nic", "extId": "10000000-0000-4000-8000-0000000000a1" }
+    ]
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "$reserved": { "$fv": "v4.r4" },
+  "$objectType": "networking.v4.config.ListLoadBalancerSessionsApiResponse",
+  "data": [
+    {
+      "$reserved": { "$fv": "v4.r4", "ETag": "YXBwbGljYXRpb24vanNvbg==:4" },
+      "$objectType": "networking.v4.config.LoadBalancerSession",
+      "extId": "10000000-0000-4000-8000-000000000001",
+      "metadata": {
+        "$reserved": { "$fv": "v1.r0" },
+        "$objectType": "common.v1.config.Metadata",
+        "ownerReferenceId": "10000000-0000-4000-8000-0000000000e1",
+        "ownerUserName": "admin",
+        "projectReferenceId": "00000000-0000-0000-0000-000000000000",
+        "projectName": "_internal"
+      },
+      "name": "edge-lab",
+      "description": "Traefik appliance set edge-lab, managed by OpenTofu",
+      "type": "NETWORK_LOAD_BALANCER",
+      "vpcReference": "10000000-0000-4000-8000-0000000000f1",
+      "listener": {
+        "$reserved": { "$fv": "v4.r4" },
+        "$objectType": "networking.v4.config.Listener",
+        "virtualIP": {
+          "$reserved": { "$fv": "v4.r4" },
+          "$objectType": "networking.v4.config.VirtualIP",
+          "subnetReference": "10000000-0000-4000-8000-0000000000a0",
+          "assignmentType": "STATIC",
+          "ipAddress": {
+            "$reserved": { "$fv": "v1.r0" },
+            "$objectType": "common.v1.config.IPAddress",
+            "ipv4": {
+              "$reserved": { "$fv": "v1.r0" },
+              "$objectType": "common.v1.config.IPv4Address",
+              "value": "192.0.2.20",
+              "prefixLength": 32
+            }
+          }
+        },
+        "protocol": "TCP",
+        "portRanges": [
+          { "$reserved": { "$fv": "v4.r4" }, "$objectType": "networking.v4.config.PortRange", "startPort": 443, "endPort": 443 }
+        ]
+      },
+      "algorithm": "FIVE_TUPLE_HASH",
+      "targetsConfig": {
+        "$reserved": { "$fv": "v4.r4" },
+        "$objectType": "networking.v4.config.Target",
+        "categoryTargets": [
+          {
+            "nics": [
+              {
+                "vmReference": "10000000-0000-4000-8000-0000000000b1",
+                "$reserved": { "$fv": "v4.r4" },
+                "$objectType": "networking.v4.config.NicTarget",
+                "virtualNicReference": "10000000-0000-4000-8000-0000000000a1",
+                "port": 443,
+                "health": "HEALTHY"
+              },
+              {
+                "vmReference": "10000000-0000-4000-8000-0000000000b2",
+                "virtualNicReference": "10000000-0000-4000-8000-0000000000a2",
+                "port": 443,
+                "health": "HEALTHY"
+              }
+            ],
+            "$reserved": { "$fv": "v4.r4" },
+            "$objectType": "networking.v4.config.CategoryTarget",
+            "matchAll": [
+              {
+                "$reserved": { "$fv": "v4.r4" },
+                "$objectType": "networking.v4.config.CategoryVnicSelector",
+                "scope": "VM",
+                "extId": "10000000-0000-4000-8000-0000000000c1"
+              }
+            ],
+            "port": 443
+          }
+        ]
+      },
+      "healthCheckConfig": {
+        "$reserved": { "$fv": "v4.r4" },
+        "$objectType": "networking.v4.config.HealthCheck",
+        "intervalSecs": 5,
+        "timeoutSecs": 2,
+        "successThreshold": 3,
+        "failureThreshold": 3
+      }
+    },
+    {
+      "$reserved": { "$fv": "v4.r4", "ETag": "YXBwbGljYXRpb24vanNvbg==:0" },
+      "$objectType": "networking.v4.config.LoadBalancerSession",
+      "extId": "10000000-0000-4000-8000-000000000002",
+      "name": "other-workload",
+      "description": "A session of another workload in the same VPC",
+      "type": "NETWORK_LOAD_BALANCER",
+      "vpcReference": "10000000-0000-4000-8000-0000000000f1",
+      "listener": {
+        "virtualIP": {
+          "subnetReference": "10000000-0000-4000-8000-0000000000a0",
+          "assignmentType": "DYNAMIC",
+          "ipAddress": { "ipv4": { "value": "192.0.2.12", "prefixLength": 32 } }
+        },
+        "protocol": "TCP",
+        "portRanges": [{ "startPort": 8080, "endPort": 8080 }]
+      },
+      "algorithm": "FIVE_TUPLE_HASH",
+      "targetsConfig": {
+        "nicTargets": [
+          {
+            "vmReference": "10000000-0000-4000-8000-0000000000b9",
+            "virtualNicReference": "10000000-0000-4000-8000-0000000000a9",
+            "port": 0,
+            "health": "UNHEALTHY"
+          }
+        ]
+      },
+      "healthCheckConfig": { "intervalSecs": 5, "timeoutSecs": 2, "successThreshold": 2, "failureThreshold": 3 }
+    }
+  ],
+  "metadata": {
+    "$reserved": { "$fv": "v1.r0" },
+    "$objectType": "common.v1.response.ApiResponseMetadata",
+    "flags": [
+      { "name": "hasError", "value": false },
+      { "name": "isPaginated", "value": false },
+      { "name": "isTruncated", "value": false }
+    ],
+    "totalAvailableResults": 2
+  }
+}

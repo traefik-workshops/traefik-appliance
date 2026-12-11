@@ -1,0 +1,26 @@
+# Copy this file to terraform.tfvars and replace each <...> value.
+# The credentials come from the environment, not from this file:
+#   export NUTANIX_ENDPOINT=<Prism Central address> NUTANIX_USERNAME=<user>
+#   export NUTANIX_PASSWORD=<password>
+
+name              = "edge"
+appliance_version = "v0.1.0"
+
+image = {
+  url    = "https://github.com/traefik-workshops/traefik-appliance/releases/download/v0.1.0/traefik-appliance-0.1.0-x86_64.qcow2"
+  sha256 = "<sha256 of the qcow2, from SHA256SUMS of the release>"
+}
+
+vm_count       = 2
+cluster_ext_id = "<extId of the AHV cluster>"
+project_ext_id = "<extId of the project>"
+subnet_ext_id  = "<extId of the overlay subnet of the VMs>"
+
+vip = {
+  subnet_ext_id = "<extId of the subnet of the VIP>"
+  address       = "192.0.2.10"
+}
+
+# Declare all entry point ports now. A change later replaces the session, and
+# the VIP is down during the change.
+ports = [{ port = 443 }]

@@ -1,0 +1,2 @@
+# The cloud-config document of the appliances holds secrets.
+cloud-config.yaml

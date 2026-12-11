@@ -1,0 +1,25 @@
+import json
+from dataclasses import asdict, dataclass, fields
+
+from appliance.files import write_file
+from appliance.paths import Paths
+
+
+@dataclass(frozen=True)
+class State:
+    processed: str | None = None
+    applied: str | None = None
+    pending: str | None = None
+    refused_rev: str | None = None
+    refused_reason: str | None = None
+    last_good: str | None = None
+
+    @classmethod
+    def load(cls, paths: Paths) -> "State":
+        if not paths.state.exists():
+            return cls()
+        data = json.loads(paths.state.read_text())
+        return cls(**{f.name: data.get(f.name) for f in fields(cls)})
+
+    def save(self, paths: Paths) -> None:
+        write_file(paths.state, json.dumps(asdict(self), indent=2) + "\n", 0o644)

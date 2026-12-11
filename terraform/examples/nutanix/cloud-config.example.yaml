@@ -1,0 +1,33 @@
+#cloud-config
+# Copy this file to cloud-config.yaml and replace each <...> value.
+# This document holds secrets. Do not commit cloud-config.yaml.
+# Without a hostname key, the module gives each VM its VM name as host name.
+
+users:
+  - name: ops
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - <public SSH key>
+
+write_files:
+  - path: /var/lib/appliance/secrets/edge.crt
+    permissions: "0600"
+    content: |
+      <PEM certificate chain>
+  - path: /var/lib/appliance/secrets/edge.key
+    permissions: "0600"
+    content: |
+      <PEM private key>
+
+traefik_appliance:
+  version: 1
+  config:
+    source: git
+    git:
+      url: https://git.example.com/edge/traefik-configs.git
+      ref: main
+      path: sites/edge
+      auth:
+        token: <read-only Git token>
+  traefik:
+    shutdown_timeout: 30s
