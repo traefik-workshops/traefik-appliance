@@ -94,6 +94,14 @@ def commit(paths, rev, static=STATIC, dynamic=DYNAMIC, files=None):
     time.sleep(0.01)
 
 
+def move_out(paths, rev):
+    """Move the worktree of rev out of git-sync's directory, and give its new path."""
+    elsewhere = paths.root / "elsewhere" / rev
+    elsewhere.parent.mkdir(exist_ok=True)
+    os.rename(paths.git / ".worktrees" / rev, elsewhere)
+    return elsewhere
+
+
 def live(paths):
     return os.path.basename(os.readlink(paths.live)) if os.path.lexists(paths.live) else None
 
@@ -245,6 +253,23 @@ def test_bad_tag_or_deep_nesting_is_refused_without_an_error(paths, files):
     state = State.load(paths)
     assert (state.processed, state.refused_rev) == ("rev2", "rev2")
     assert host.revision() == "rev1"
+
+
+@pytest.mark.parametrize("link", ["current", "worktree"])
+def test_a_link_out_of_the_git_sync_worktrees_is_not_read(paths, link, capsys):
+    commit(paths, "rev1")
+    elsewhere = move_out(paths, "rev1")
+    if link == "current":
+        os.unlink(paths.git_current)
+        os.symlink(elsewhere, paths.git_current)
+    else:
+        os.symlink(elsewhere, paths.git / ".worktrees/rev1")
+    host = FakeHost(paths)
+    assert A.run(paths, host, boot=True) == 0
+    assert host.calls == []
+    assert not paths.snapshots.exists()
+    assert State.load(paths).processed is None
+    assert "appliance-apply: git/current is not a worktree of git-sync, so it is not read\n" in capsys.readouterr().out
 
 
 def test_dynamic_directory_that_links_to_the_secrets_is_refused_without_a_write(paths):

@@ -80,11 +80,13 @@ def _rev_of(link: Path) -> str | None:
 
 
 def _synced(paths: Paths) -> tuple[str, Path] | None:
-    try:
-        target = os.readlink(paths.git_current)
-    except OSError:
+    if not os.path.lexists(paths.git_current):
         return None
-    return os.path.basename(target), paths.git_current.parent / target
+    worktree = Path(os.path.realpath(paths.git_current))
+    if worktree.parent != Path(os.path.realpath(paths.git / ".worktrees")):
+        log("git/current is not a worktree of git-sync, so it is not read")
+        return None
+    return worktree.name, worktree
 
 
 def _switch_live(paths: Paths, rev: str) -> None:
