@@ -29,8 +29,8 @@ Then [`release.yml`](../.github/workflows/release.yml) does these steps:
    appliance and of the scripts.
 3. It builds the qcow2 image, the file `SHA256SUMS` and the release notes, with
    `scripts/release.sh`.
-4. It publishes the GitHub release with these three files, with
-   `scripts/publish.sh`.
+4. It publishes the GitHub release with `scripts/publish.sh`. The release has
+   the image and `SHA256SUMS` as files, and the release notes as its text.
 
 A tag with a `-`, such as `v0.1.0-alpha.3`, gives a pre-release.
 

@@ -24,6 +24,10 @@ dynamic/              # the file provider directory, with its subdirectories
 
 [`examples/config-repo`](examples/config-repo) is a complete example.
 
+The directory `config.git.path` must exist in the commit, and
+`static/traefik.yaml` must not be a symbolic link. Else the appliance refuses
+the commit.
+
 Traefik reads the files of the live revision under `/etc/traefik/`. For
 example, Traefik reads `dynamic/app.yaml` as `/etc/traefik/dynamic/app.yaml`.
 
@@ -45,8 +49,11 @@ values, in each spelling:
 - the file provider: the directory `/etc/traefik/dynamic`, with `watch: false`;
 - `transport.lifeCycle.graceTimeOut` on each entry point, from
   `traefik.shutdown_timeout`;
-- `hub.tokenFilePath`, with a Hub token;
+- `hub.tokenFilePath`, with a Hub token. The appliance removes `hub.token`;
 - OTLP for metrics, logs and access logs, with `otlp`.
+
+If no entry point sets `asDefault`, the appliance sets `asDefault: true` on each
+entry point that is not UDP.
 
 ## Allowed static keys
 
@@ -83,8 +90,8 @@ it refuses a key that is not ASCII text. An example is a key with the tag
 The appliance refuses a commit that uses one of these names:
 
 - the directory `dynamic/!appliance/`, and each name in `dynamic/` that sorts
-  before it in byte order. Examples are a name that starts with a space or with
-  `!a`. Traefik reads the dynamic files in byte order and keeps the first
+  before it in byte order. Examples are a name that starts with a space, and
+  the name `!a.yaml`. Traefik reads the dynamic files in byte order and keeps the first
   definition of a name. Thus the file of the appliance must come first;
 - the top-level names `secrets` and `traefik.yaml`;
 - the middleware `appliance`, the router `appliance-revision` and the entry
@@ -120,7 +127,7 @@ these results occurs:
 
 - **Dynamic change.** The static file is the same as the static file that
   Traefik runs. The appliance makes the commit live and sends SIGHUP to Traefik.
-  It does not restart Traefik.
+  It does not restart Traefik, unless Traefik is stopped.
 - **Static change.** The static file is different. The VM continues to serve
   its revision and shows the commit in `X-Appliance-Config-Pending`. A reboot
   does not apply it. A new VM applies it. Each later commit also waits for a new

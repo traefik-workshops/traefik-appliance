@@ -48,7 +48,7 @@ private certificate authority (CA), SOPS, and TLS files. It also has
 | Key | Default | Example | Use |
 | --- | --- | --- | --- |
 | `version` | required | `1` | The schema version. |
-| `network.address` | DHCP | `192.0.2.10/25` | A static IPv4 address with its prefix length. |
+| `network.address` | DHCP | `192.0.2.10/25` | A static IP address with its prefix length. |
 | `network.gateway` | none | `192.0.2.1` | The default gateway for a static address. |
 | `network.dns` | none | `[192.0.2.2]` | DNS servers. |
 | `network.search` | none | `[example.org]` | DNS search domains. |
@@ -62,7 +62,7 @@ private certificate authority (CA), SOPS, and TLS files. It also has
 | `config.git.ref` | the default branch | `main` | A branch, a tag or a commit. |
 | `config.git.path` | the repository root | `sites/edge` | The directory of the configuration in the repository. |
 | `config.git.period` | `60s` | `30s` | The time between two syncs. |
-| `config.git.auth.token` | none | a token | A token for an `https://` URL. |
+| `config.git.auth.token` | none | a token | A token for an `https://` URL. Git sends it with the user name `appliance`. |
 | `config.git.auth.ssh_key` | none | PEM text | An SSH private key for an SSH URL. |
 | `config.git.auth.known_hosts` | none | `git.example.org ssh-ed25519 AAAA...` | Required with `ssh_key`. |
 | `config.git.sops.age_key` | none | `AGE-SECRET-KEY-1...` | The age key that decrypts the SOPS files of the repository. See [Certificates](certificates.md#2-sops-in-git). |
@@ -78,7 +78,8 @@ A duration is a number and a unit: `ms`, `s`, `m` or `h`.
 
 The appliance supports and tests these cloud-init keys: `hostname`, `users` (with
 `ssh_authorized_keys` and `sudo`) and `write_files`. Other keys can work, but the
-appliance does not test them. Root cannot log in, and no user has a password.
+appliance does not test them. Root cannot log in. The image gives no user a
+password, and SSH refuses password logins.
 
 The image sets these cloud-init settings:
 
@@ -103,8 +104,10 @@ At the first boot, the appliance validates the key against
 - `config.git.auth.token` needs an `https://` URL.
 - `config.git.auth.ssh_key` needs an SSH URL and `config.git.auth.known_hosts`.
 - `config.git.auth.token` and `config.git.auth.ssh_key` together are invalid.
-- `network.address` is an IPv4 or IPv6 address with a prefix length. The other
-  addresses are IP addresses.
+- `network.address` is an IPv4 or IPv6 address with a prefix length.
+- `network.routes[].to` is a network with a prefix length. The other addresses
+  are IP addresses.
+- `proxy.url` and `otlp.endpoint` start with `http://` or `https://`.
 - A duration is a number and a unit: `ms`, `s`, `m` or `h`.
 
 ### Invalid parameters
@@ -121,8 +124,9 @@ The message never shows a value.
 
 ### Check a document before you deploy it
 
-The validator of the appliance runs on your computer too. It needs Python 3
-with PyYAML and jsonschema. Run these commands in the root of this repository:
+The validator of the appliance runs on your computer too. It needs Python 3.11
+or later, with PyYAML and jsonschema. Run these commands in the root of this
+repository:
 
 ```sh
 python3 -m venv /tmp/appliance-venv

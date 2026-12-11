@@ -106,8 +106,10 @@ module "appliance" {
 }
 ```
 
-The `ref` selects the version of the module code. The inputs
-`appliance_version` and `image` select the version of the VM image.
+The `ref` selects the version of the module code. The input `image` selects
+the VM image. The input `appliance_version` is the name of that version: the
+module puts it in the image name and in the generation. Nothing checks that the
+two inputs agree, so change them together.
 
 [Examples](examples/README.md#opentofu) has three snippets: a set of 2 VMs, a
 rollout to a new version, and a set that runs Traefik Hub.
