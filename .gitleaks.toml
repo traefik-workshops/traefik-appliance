@@ -5,4 +5,4 @@ useDefault = true
 description = "Documentation examples with a placeholder between the private key markers"
 targetRules = ["private-key"]
 regexTarget = "match"
-regexes = ['''(?m)PRIVATE KEY-----\s+(\.\.\.|<[^>\n]+>)$''']
+regexes = ['''\A-----BEGIN[ A-Z]*PRIVATE KEY-----\s+<[^>\n]+>\s+-----END[ A-Z]*PRIVATE KEY-----\z''']

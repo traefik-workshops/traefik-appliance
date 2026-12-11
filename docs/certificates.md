@@ -92,7 +92,8 @@ each file.
            ...
          keyFile: |
            -----BEGIN PRIVATE KEY-----
-           ...
+           <the private key of app.example.org>
+           -----END PRIVATE KEY-----
    ```
 
 4. Encrypt the file, then commit it:
@@ -184,7 +185,8 @@ write_files:
     permissions: "0600"
     content: |
       -----BEGIN PRIVATE KEY-----
-      ...
+      <the private key of app.example.org>
+      -----END PRIVATE KEY-----
 ```
 
 Traefik reads them as `/etc/traefik/secrets/<name>`. Refer to them in a

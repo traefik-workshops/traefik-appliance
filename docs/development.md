@@ -95,10 +95,11 @@ runs the same hooks on all the files for each push and pull request. It also
 checks all the commit messages, and scans all the commits with gitleaks. A
 commit made with `git commit --no-verify` does not pass this check.
 
-An example in the documentation can show a private key. Put a placeholder,
-such as `...` or `<the private key>`, between the key markers.
+An example in the documentation can show a private key. Put a placeholder in
+angle brackets, such as `<the private key>`, on the line after the `BEGIN`
+line. Then write the `END` line.
 [`.gitleaks.toml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.gitleaks.toml)
-accepts only a placeholder there.
+accepts only this form. gitleaks refuses a different placeholder, such as `...`.
 
 ## Releases
 
