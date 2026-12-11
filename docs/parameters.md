@@ -39,18 +39,45 @@ authority (CA), SOPS and TLS files, and
 
 ## Keys
 
+`version` is required, and `1` is the only value. A duration is a whole number
+and a unit: `ms`, `s`, `m` or `h`.
+
+### Network
+
 | Key | Default | Example | Use |
 | --- | --- | --- | --- |
-| `version` | required | `1` | The schema version. |
 | `network.address` | DHCP | `192.0.2.10/25` | A static address with its prefix length. |
 | `network.gateway` | none | `192.0.2.1` | The default gateway. Used only with `network.address`. |
 | `network.dns` | none | `[192.0.2.2]` | DNS servers. |
 | `network.search` | none | `[example.org]` | DNS search domains. |
 | `network.routes` | none | `[{to: 192.0.2.128/25, via: 192.0.2.126}]` | Extra routes. |
 | `ntp` | from DHCP, else the NixOS defaults | `[ntp.example.org]` | NTP servers. |
-| `ca_bundle` | none | PEM text | Extra CA certificates. Git, Traefik and the host tools trust them. |
+
+### Proxy and CA certificates
+
+| Key | Default | Example | Use |
+| --- | --- | --- | --- |
+| `ca_bundle` | none | PEM text | Extra CA certificates. |
 | `proxy.url` | none | `http://proxy.example.org:3128` | An HTTP proxy, for Git only. |
 | `proxy.no_proxy` | none | `[192.0.2.0/24, .internal.example.org]` | Hosts that Git reaches without the proxy. |
+
+Who uses them:
+
+| Consumer | `proxy` | `ca_bundle` |
+| --- | --- | --- |
+| git-sync (Git over HTTPS) | yes | yes |
+| Traefik: the Hub platform, OTLP | no | yes |
+| Traefik: the backends | no | yes |
+| Host tools | no | yes |
+
+The appliance does not give the proxy to Traefik, because Traefik would then
+send its backend traffic through it too. Traefik Hub therefore needs a direct
+route to the Hub platform.
+
+### Configuration source
+
+| Key | Default | Example | Use |
+| --- | --- | --- | --- |
 | `config.source` | required | `git` | The configuration source. `git` is the only value. |
 | `config.git.url` | required | `https://git.example.org/edge/traefik-configs.git` | The configuration repository. |
 | `config.git.ref` | the default branch | `main` | A branch, a tag or a commit. |
@@ -59,14 +86,26 @@ authority (CA), SOPS and TLS files, and
 | `config.git.auth.token` | none | a token | A token for an `https://` URL. Git sends it with the user name `appliance`. |
 | `config.git.auth.ssh_key` | none | PEM text | An SSH private key for an SSH URL. |
 | `config.git.auth.known_hosts` | none | `git.example.org ssh-ed25519 AAAA...` | The host key of the Git server. Required with `ssh_key`. |
-| `config.git.sops.age_key` | none | `AGE-SECRET-KEY-1...` | The age key that decrypts the SOPS files of the repository: post-quantum (`AGE-SECRET-KEY-PQ-1...`) or X25519 (`AGE-SECRET-KEY-1...`). Needs a release after `v0.1.0-alpha.3`. See [SOPS in Git](certificates.md#sops-in-git). |
+| `config.git.sops.age_key` | none | `AGE-SECRET-KEY-1...` | The age key that decrypts the SOPS files of the repository. See below. |
+
+`config.git.sops.age_key` takes a post-quantum key (`AGE-SECRET-KEY-PQ-1...`)
+or an X25519 key (`AGE-SECRET-KEY-1...`), and needs a release after
+`v0.1.0-alpha.3`. See [SOPS in Git](certificates.md#sops-in-git).
+
+### Traefik
+
+| Key | Default | Example | Use |
+| --- | --- | --- | --- |
 | `traefik.hub_token` | none | a token | Runs Traefik Hub instead of Traefik Proxy. |
 | `traefik.shutdown_timeout` | `30s` | `45s` | How long open requests get when Traefik stops. |
+
+### OTLP
+
+| Key | Default | Example | Use |
+| --- | --- | --- | --- |
 | `otlp.endpoint` | none | `https://otel.example.org:4318` | An OTLP/HTTP endpoint for the metrics, logs and access logs of Traefik. |
 | `otlp.headers` | none | `{Authorization: "Bearer ..."}` | Headers for the OTLP requests. |
 | `otlp.resource_attributes` | none | `{deployment.environment: prod}` | Resource attributes for each signal. |
-
-A duration is a whole number and a unit: `ms`, `s`, `m` or `h`.
 
 OTLP carries what Traefik exports. The appliance services (the apply step, the
 gate, git-sync) write to the journal only: see
@@ -157,19 +196,6 @@ the AHV size limit, count the bytes of the base64 form:
 ```sh
 base64 < cloud-config.yaml | tr -d '\n' | wc -c
 ```
-
-## Who uses `proxy` and `ca_bundle`
-
-| Consumer | `proxy` | `ca_bundle` |
-| --- | --- | --- |
-| git-sync (Git over HTTPS) | yes | yes |
-| Traefik: the Hub platform, OTLP | no | yes |
-| Traefik: the backends | no | yes |
-| Host tools | no | yes |
-
-The appliance does not give the proxy to Traefik, because Traefik would then
-send its backend traffic through it too. Traefik Hub therefore needs a direct
-route to the Hub platform.
 
 ## Where the secrets are
 
