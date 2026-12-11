@@ -29,8 +29,9 @@ The appliance is a box with Traefik inside.
   parameter, you replace the VM.
 - A commit that changes only the dynamic configuration goes live with no failed
   requests and no restart.
-- A wrong commit does not go live. The VM checks each commit, and the last good
-  revision continues to serve.
+- A broken commit does not go live. The VM refuses a commit that fails its
+  checks or that Traefik does not load. The last good revision continues to
+  serve.
 - A firewall gate opens the entry points only while Traefik serves a complete
   configuration. Thus a load balancer sends traffic only to a ready VM.
 
