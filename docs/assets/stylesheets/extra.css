@@ -41,3 +41,58 @@
     "Cascadia Mono", "Segoe UI Mono", "Roboto Mono", "DejaVu Sans Mono",
     Consolas, monospace;
 }
+
+/* Colours ---------------------------------------------------------------- */
+
+/* The colours come from the logo: the gopher's blue marks a link, the
+   orange of its vest marks "you are here" and "you point at this" (the
+   current page, hover, keyboard focus). zensical.toml sets primary and
+   accent to "custom"; these values replace the cyan of the theme, which
+   gave links 2.3:1 on white. Every text colour meets WCAG AA (4.5:1) on
+   its background in both schemes. */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #0b6a8a;        /* 6.1:1 on white */
+  --md-primary-fg-color--light: #2f87a6;
+  --md-primary-fg-color--dark: #08536c;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: #ffffffb3;
+  --md-accent-fg-color: #a84800;         /* 5.9:1 on white */
+  --md-accent-fg-color--transparent: #a848001a;
+  --md-accent-bg-color: #ffffff;         /* 5.9:1 on the accent */
+  --md-accent-bg-color--light: #ffffffb3;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #6cc4e4;        /* 9.9:1 on the slate ground */
+  --md-primary-fg-color--light: #93d4ec;
+  --md-primary-fg-color--dark: #3ea9d0;
+  --md-primary-bg-color: #16283e;
+  --md-primary-bg-color--light: #16283eb3;
+  --md-accent-fg-color: #f5a65b;         /* 9.8:1 on the slate ground */
+  --md-accent-fg-color--transparent: #f5a65b1f;
+  --md-accent-bg-color: #16283e;         /* the navy of the logo, 7.5:1 */
+  --md-accent-bg-color--light: #16283eb3;
+  --md-typeset-a-color: var(--md-primary-fg-color);
+}
+
+/* The loading bar of instant navigation used the header colour (white). */
+.md-progress {
+  background: var(--md-accent-fg-color);
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--md-primary-fg-color) 24%, transparent);
+}
+
+/* Links: a thinner underline, set off from the descenders, that takes
+   the full colour on hover and focus. */
+.md-typeset a {
+  text-decoration-thickness: max(1px, 0.06em);
+  text-underline-offset: 0.16em;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+  transition: color 125ms, text-decoration-color 125ms;
+}
+
+.md-typeset a:is(:hover, :focus) {
+  text-decoration-color: currentcolor;
+}

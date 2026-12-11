@@ -40,15 +40,15 @@ features = [
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
-primary = "cyan"
-accent = "cyan"
+primary = "custom"
+accent = "custom"
 toggle = { icon = "lucide/moon", name = "Dark theme" }
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
-primary = "cyan"
-accent = "cyan"
+primary = "custom"
+accent = "custom"
 toggle = { icon = "lucide/sun", name = "Light theme" }
 
 [project.validation]
