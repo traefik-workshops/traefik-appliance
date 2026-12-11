@@ -71,6 +71,7 @@ def fast(monkeypatch):
     monkeypatch.setattr(A, "HOT_TIMEOUT_S", 0.2)
     monkeypatch.setattr(A, "COLD_TIMEOUT_S", 0.2)
     monkeypatch.setattr(A, "POLL_S", 0.01)
+    monkeypatch.setattr(A.os, "sync", lambda: None)
 
 
 @pytest.fixture
@@ -456,6 +457,28 @@ def test_state_round_trip(paths):
     state.save(paths)
     assert State.load(paths) == state
     assert json.loads(paths.state.read_text())["refused_reason"] == "r"
+
+
+@pytest.mark.parametrize("text", ["", "{\"processed\": \"re", "\0\0\0"])
+def test_state_file_that_does_not_decode_after_a_power_loss_serves_the_synced_commit(paths, text, capsys):
+    commit(paths, "rev1")
+    A.run(paths, FakeHost(paths))
+    paths.state.write_text(text)
+    host = reboot(paths)
+    assert host.revision() == "rev1"
+    assert State.load(paths).applied == "rev1"
+    assert "appliance-apply: state.json does not decode, so the state starts empty\n" in capsys.readouterr().out
+
+
+def test_snapshot_is_on_the_disk_before_live_points_to_it(paths, monkeypatch):
+    synced_while_live_was = []
+    monkeypatch.setattr(A.os, "sync", lambda: synced_while_live_was.append(live(paths)))
+    commit(paths, "rev1")
+    host = FakeHost(paths)
+    A.run(paths, host)
+    commit(paths, "rev2", dynamic=DYNAMIC + "# x\n")
+    A.run(paths, host)
+    assert synced_while_live_was == [None, "rev1"]
 
 
 class PowerLoss(Exception):

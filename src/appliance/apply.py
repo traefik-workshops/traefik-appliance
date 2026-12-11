@@ -91,6 +91,8 @@ def _switch_live(paths: Paths, rev: str) -> None:
     tmp = paths.state_dir / ".live.tmp"
     tmp.unlink(missing_ok=True)
     os.symlink(f"snapshots/{rev}", tmp)
+    # After a power loss, live must not point to files that are not on the disk yet.
+    os.sync()
     os.replace(tmp, paths.live)
 
 

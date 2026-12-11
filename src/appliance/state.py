@@ -18,7 +18,12 @@ class State:
     def load(cls, paths: Paths) -> "State":
         if not paths.state.exists():
             return cls()
-        data = json.loads(paths.state.read_text())
+        try:
+            data = json.loads(paths.state.read_text())
+        except ValueError:
+            # A power loss can cut the file. With no applied revision, the run applies the synced commit again.
+            print("appliance-apply: state.json does not decode, so the state starts empty", flush=True)
+            return cls()
         return cls(**{f.name: data.get(f.name) for f in fields(cls)})
 
     def save(self, paths: Paths) -> None:
