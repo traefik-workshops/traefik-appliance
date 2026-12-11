@@ -26,16 +26,17 @@ TOP_LEVEL = (
     "hub",
     "experimental",
 )
+# The appliance replaces both hub keys. Allow another hub key only after a
+# review: hub.platformUrl, for example, sends the Hub token to a server.
 ONLY_CHILDREN = {
     "providers": ("providersThrottleDuration", "file"),
     "experimental": ("otlpLogs",),
+    "hub": ("token", "tokenFilePath"),
 }
-# hub.platformUrl would send the Hub token to a server that the author selects.
 REFUSED_CHILDREN = {
     "api": ("insecure",),
     "log": ("filePath",),
     "accessLog": ("filePath",),
-    "hub": ("platformUrl",),
 }
 
 

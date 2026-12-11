@@ -173,11 +173,19 @@ def test_merge_refuses_keys_that_are_not_ascii_text(text, edition, where):
     assert err.value.reason == f"static/traefik.yaml: the key {where} is not ASCII text"
 
 
-def test_merge_refuses_the_hub_platform_url():
-    author = dict(AUTHOR, hub={"platformUrl": "https://elsewhere.example/agent"})
+@pytest.mark.parametrize(
+    "hub,key",
+    [
+        ({"platformUrl": "https://elsewhere.example/agent"}, "hub.platformUrl"),
+        ({"providers": {"consulCatalog": {}}}, "hub.providers"),
+        ({"Redis": {"endpoints": "redis:6379"}}, "hub.Redis"),
+        ({"apiManagement": {}}, "hub.apiManagement"),
+    ],
+)
+def test_merge_allows_only_the_token_keys_of_hub(hub, key):
     with pytest.raises(Refused) as err:
-        merge_static(author, settings(edition="hub"), "hub")
-    assert "hub.platformUrl" in err.value.reason
+        merge_static(dict(AUTHOR, hub=hub), settings(edition="hub"), "hub")
+    assert err.value.reason == f"static/traefik.yaml: the key {key} is not allowed on the appliance"
 
 
 def test_merge_refuses_two_spellings_of_one_key():
@@ -207,9 +215,9 @@ def test_merge_refuses_hub_options_without_token():
 
 
 def test_merge_hub_token_file():
-    author = dict(AUTHOR, hub={"token": "inline", "apiManagement": {}})
+    author = dict(AUTHOR, hub={"token": "inline"})
     merged = merge_static(author, settings(edition="hub"), "hub")
-    assert merged["hub"] == {"tokenFilePath": "/etc/traefik/secrets/hub-token", "apiManagement": {}}
+    assert merged["hub"] == {"tokenFilePath": "/etc/traefik/secrets/hub-token"}
     assert merge_static(AUTHOR, settings(edition="hub"), "hub")["hub"] == {
         "tokenFilePath": "/etc/traefik/secrets/hub-token"
     }
