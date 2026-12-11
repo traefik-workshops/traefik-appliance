@@ -131,6 +131,9 @@ OS fixes from nixpkgs arrive only with such a release, or with one that a
 maintainer makes. A day without a new release of Traefik Proxy, Traefik Hub
 or git-sync brings no new nixpkgs, and nothing scans the OS packages.
 
+Only the latest release gets security fixes. To report a vulnerability, see
+[`SECURITY.md`](https://github.com/traefik-workshops/traefik-appliance/blob/main/SECURITY.md).
+
 ## Limits
 
 Changes:

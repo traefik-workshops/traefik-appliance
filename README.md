@@ -123,3 +123,7 @@ or in [`docs/`](docs/README.md):
   updates and limits.
 - 🧱 [Development](docs/development.md): build, tests, and the release and
   update workflows.
+
+## Security
+
+Report a vulnerability in private: see [`SECURITY.md`](SECURITY.md).
