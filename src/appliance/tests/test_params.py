@@ -225,6 +225,16 @@ def test_yaml_value_that_does_not_decode_is_invalid(root, capsys):
     assert paths.params_error.read_text() == "user-data: is not valid YAML\n"
 
 
+@pytest.mark.parametrize("data", [b"#cloud-config\n\xff\n", b"\x1f\x8b\x08\x00"])
+def test_user_data_that_is_not_text_is_invalid(root, capsys, data):
+    paths = Paths(str(root))
+    paths.user_data.parent.mkdir(parents=True, exist_ok=True)
+    paths.user_data.write_bytes(data)
+    assert P.main([]) == 0
+    assert capsys.readouterr().out == "appliance: invalid parameters: user-data: is not valid YAML\n"
+    assert paths.params_error.read_text() == "user-data: is not valid YAML\n"
+
+
 def test_invalid_params_render_nothing_else(root, capsys):
     code, paths = run_main(root, minimal(version=9))
     assert code == 0

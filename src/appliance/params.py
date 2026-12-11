@@ -68,7 +68,7 @@ def schema_path() -> Path:
     return Path(__file__).resolve().parents[2] / "schema" / SCHEMA_NAME
 
 
-def load_user_data(text: str) -> dict:
+def load_user_data(text: str | bytes) -> dict:
     try:
         doc = yaml.safe_load(text)
     except Exception:
@@ -297,7 +297,7 @@ def _read_params(paths: Paths) -> dict:
             raise ParamsError("params.json", "is not valid JSON") from None
     if not paths.user_data.exists():
         raise ParamsError("user-data", "is missing")
-    return load_user_data(paths.user_data.read_text())
+    return load_user_data(paths.user_data.read_bytes())
 
 
 def _reload_services() -> None:
