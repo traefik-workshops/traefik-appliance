@@ -43,6 +43,7 @@ def root(tmp_path, monkeypatch):
     system_ca.write_text("SYSTEM-CA\n")
     monkeypatch.setenv("APPLIANCE_SYSTEM_CA", str(system_ca))
     monkeypatch.setenv("APPLIANCE_VERSION", "0.1.0-test")
+    monkeypatch.setenv("APPLIANCE_HUB_BINARY", "/test/bin/traefik-hub")
     return tmp_path
 
 
@@ -240,7 +241,7 @@ def test_invalid_params_render_nothing_else(root, capsys):
     assert code == 0
     assert capsys.readouterr().out.strip() == "appliance: invalid parameters: version: unknown version"
     assert paths.params_error.exists()
-    for path in (paths.params, paths.settings, paths.gitsync_env, paths.edition, paths.network_file):
+    for path in (paths.params, paths.settings, paths.gitsync_env, paths.network_file, paths.traefik_dropin):
         assert not path.exists()
     assert paths.ca_bundle.read_text() == "SYSTEM-CA\n"
 
@@ -276,18 +277,21 @@ def test_settings_load_round_trip(root):
     assert settings.shutdown_timeout_s == 30
 
 
-def test_edition_hub_with_token(root):
+def test_hub_edition_with_token(root):
     _, paths = run_main(root, minimal(traefik={"hub_token": "hub-abc"}))
-    assert paths.edition.read_text().strip() == "hub"
     assert paths.hub_token.read_text() == "hub-abc"
     assert mode(paths.hub_token) == 0o640
     assert mode(paths.secrets) == 0o750
+    assert paths.traefik_dropin.read_text() == (
+        "[Service]\nTimeoutStopSec=45s\n"
+        "ExecStart=\nExecStart=/test/bin/traefik-hub --configFile=/etc/traefik/traefik.yaml\n"
+    )
 
 
-def test_edition_proxy_without_token(root):
+def test_proxy_edition_without_token(root):
     _, paths = run_main(root, minimal())
-    assert paths.edition.read_text().strip() == "proxy"
     assert not paths.hub_token.exists()
+    assert "ExecStart" not in paths.traefik_dropin.read_text()
 
 
 def test_gitsync_env_plain(root):

@@ -16,7 +16,6 @@ class Paths:
         self.state_dir = state
         self.params = state / "params.json"
         self.settings = state / "settings.json"
-        self.edition = state / "edition"
         self.secrets = state / "secrets"
         self.hub_token = self.secrets / "hub-token"
         self.git_secret = state / "git-secret"

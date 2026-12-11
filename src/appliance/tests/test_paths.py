@@ -9,7 +9,6 @@ def test_paths_are_under_the_root(tmp_path):
     assert paths.state_dir == state
     assert paths.params == state / "params.json"
     assert paths.settings == state / "settings.json"
-    assert paths.edition == state / "edition"
     assert paths.secrets == state / "secrets"
     assert paths.git_current == state / "git/current"
     assert paths.git_synced == state / "git/.synced"

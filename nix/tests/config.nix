@@ -65,8 +65,13 @@ pkgs.testers.runNixOSTest (
           for unit in ("appliance-apply", "appliance-apply-boot"):
               assert appliance.succeed(f"systemctl show -p ProtectSystem --value {unit}.service").strip() == "strict"
           pid = main_pid()
-          appliance.succeed(f"nsenter -t {pid} -m test -r /etc/traefik/traefik.yaml")
-          appliance.fail(f"nsenter -t {pid} -m test -e /var/lib/cloud")
+          # /etc/traefik links to live, and an absolute link resolves outside the Traefik namespace.
+          appliance.succeed(f"test -r /proc/{pid}/root/var/lib/appliance/live/traefik.yaml")
+          appliance.fail(f"test -e /proc/{pid}/root/var/lib/cloud")
+          root_options = appliance.succeed(f"awk '$5 == \"/\" {{print $6}}' /proc/{pid}/mountinfo").split()
+          assert "noexec" in root_options[-1].split(","), root_options
+          status, out = appliance.execute(f"nsenter -t {pid} -m ${pkgs.coreutils}/bin/true 2>&1")
+          assert status == 126 and "Permission denied" in out, (status, out)
 
       with subtest("dynamic-change"):
           pid = main_pid()

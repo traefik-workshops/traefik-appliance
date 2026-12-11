@@ -6,6 +6,7 @@ let
     environment = {
       APPLIANCE_SYSTEM_CA = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
       APPLIANCE_VERSION = cfg.version;
+      APPLIANCE_HUB_BINARY = "${cfg.binaries}/bin/traefik-hub";
     };
     serviceConfig = {
       Type = "oneshot";

@@ -15,7 +15,7 @@ import yaml
 
 from appliance.files import ensure_dir, remove, write_file
 from appliance.netcfg import network_unit, timesyncd_dropin
-from appliance.paths import GIT_USER, TRAEFIK_USER, Paths
+from appliance.paths import GIT_USER, TRAEFIK_CONFIG_DIR, TRAEFIK_USER, Paths
 
 SCHEMA_NAME = "traefik-appliance.v1.json"
 DURATION = re.compile(r"^([0-9]+)(ms|s|m|h)$")
@@ -254,6 +254,7 @@ def render(
     system_ca: Path | None = None,
     version: str = "",
     net_match: str = "Type=ether",
+    hub_binary: str = "",
 ) -> Settings:
     resolved = with_defaults(params)
     git = resolved["config"]["git"]
@@ -270,7 +271,6 @@ def render(
 
     write_file(paths.params, json.dumps(params, indent=2) + "\n", 0o600)
     write_file(paths.settings, settings.to_json(), 0o600)
-    write_file(paths.edition, settings.edition + "\n", 0o644)
     ensure_dir(paths.secrets, 0o750, traefik_owner, paths.real)
     if hub_token:
         write_file(paths.hub_token, hub_token, 0o640, traefik_owner, paths.real)
@@ -285,7 +285,10 @@ def render(
         write_file(paths.timesyncd_dropin, timesyncd_dropin(resolved["ntp"]), 0o644)
     else:
         remove(paths.timesyncd_dropin)
-    write_file(paths.traefik_dropin, f"[Service]\nTimeoutStopSec={timeout_s + 15}s\n", 0o644)
+    dropin = f"[Service]\nTimeoutStopSec={timeout_s + 15}s\n"
+    if hub_token:
+        dropin += f"ExecStart=\nExecStart={hub_binary} --configFile={TRAEFIK_CONFIG_DIR}/traefik.yaml\n"
+    write_file(paths.traefik_dropin, dropin, 0o644)
     return settings
 
 
@@ -331,6 +334,7 @@ def main(argv: list[str] | None = None) -> int:
         system_ca=system_ca,
         version=os.environ.get("APPLIANCE_VERSION", ""),
         net_match=os.environ.get("APPLIANCE_NET_MATCH", "Type=ether"),
+        hub_binary=os.environ.get("APPLIANCE_HUB_BINARY", ""),
     )
     remove(paths.params_error)
     if paths.real:

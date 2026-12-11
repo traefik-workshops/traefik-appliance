@@ -6,12 +6,6 @@
 }:
 let
   cfg = config.appliance;
-  start = pkgs.writeShellScript "traefik-start" ''
-    if [ "$(cat /var/lib/appliance/edition)" = hub ]; then
-      exec ${cfg.binaries}/bin/traefik-hub --configFile=/etc/traefik/traefik.yaml
-    fi
-    exec ${cfg.binaries}/bin/traefik --configFile=/etc/traefik/traefik.yaml
-  '';
 in
 {
   environment.etc.traefik.source = lib.mkForce "/var/lib/appliance/live";
@@ -25,11 +19,14 @@ in
     ];
     wants = [ "network-online.target" ];
     serviceConfig = {
-      ExecStart = start;
-      ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
+      # appliance-params selects the Traefik Hub binary in a drop-in.
+      ExecStart = "${cfg.binaries}/bin/traefik --configFile=/etc/traefik/traefik.yaml";
+      # kill is not in ExecPaths. The "+" runs it outside the sandbox.
+      ExecReload = "+${pkgs.coreutils}/bin/kill -HUP $MAINPID";
       User = "traefik";
       Group = "traefik";
-      Restart = "on-failure";
+      # systemd sees a SIGHUP that stops Traefik during its start as a clean exit.
+      Restart = "always";
       RestartSec = 2;
       StateDirectory = "traefik";
       WorkingDirectory = "/var/lib/traefik";
@@ -37,6 +34,9 @@ in
       AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
       CapabilityBoundingSet = [ "CAP_NET_BIND_SERVICE" ];
       NoNewPrivileges = true;
+      # Traefik must not start a program. Only its own binaries can run.
+      NoExecPaths = [ "/" ];
+      ExecPaths = [ "${cfg.binaries}/bin" ];
       # Traefik sees only its own state and the appliance files under /var/lib.
       TemporaryFileSystem = [ "/var/lib:ro" ];
       BindReadOnlyPaths = [ "/var/lib/appliance" ];
