@@ -1,0 +1,56 @@
+# Run the pre-commit hooks for each push and pull request. A commit made
+# without the hooks gets the same checks here.
+name: pre-commit
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pre-commit-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PRE_COMMIT: pre-commit==4.7.0
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The commit message and secret checks read all the commits.
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.14"
+          enable-cache: false
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: "1.13.11"
+          tofu_wrapper: false
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Run the hooks on all files
+        run: uvx --from "$PRE_COMMIT" pre-commit run --all-files --show-diff-on-failure
+
+      - name: Check the commit messages
+        run: |
+          git log --format=%B > "$RUNNER_TEMP/messages"
+          uvx --from "$PRE_COMMIT" pre-commit run --hook-stage commit-msg --commit-msg-filename "$RUNNER_TEMP/messages"
+
+      - name: Scan the commits for secrets
+        run: uvx --from "$PRE_COMMIT" pre-commit run --hook-stage manual --all-files gitleaks-history
