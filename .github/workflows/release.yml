@@ -1,4 +1,5 @@
-# Build the appliance image for a version tag, and publish it as a release.
+# Build the appliance image for a version tag that a person pushes, and
+# publish it as a release. The update workflow publishes its own tags.
 name: release
 
 on:
@@ -17,6 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # the release notes compare with the previous tag
           persist-credentials: false
 
       # The action also enables KVM. The image build runs in a VM.
@@ -34,15 +36,15 @@ jobs:
         run: |
           nix build -L --no-link \
             .#checks.x86_64-linux.binaries-version \
-            .#checks.x86_64-linux.pytest
+            .#checks.x86_64-linux.pytest \
+            .#checks.x86_64-linux.scripts
 
-      - name: Build the image
-        run: scripts/release.sh out
+      - name: Build the image and the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: nix shell --inputs-from . nixpkgs#govulncheck --command scripts/release.sh out
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          flags=(--verify-tag --title "$GITHUB_REF_NAME" --notes-file out/RELEASE-NOTES.md)
-          case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" out/*.qcow2 out/SHA256SUMS "${flags[@]}"
+        run: scripts/publish.sh "$GITHUB_REF_NAME" out

@@ -228,9 +228,28 @@ nix flake check                        # unit tests and VM tests
 scripts/release.sh out/                # the image, SHA256SUMS and the release notes
 ```
 
-A tag `v<VERSION>` starts `.github/workflows/release.yml`. The workflow builds
-the image and publishes it with `SHA256SUMS` and the release notes as a GitHub
-release. A tag with a `-`, such as `v0.1.0-alpha.3`, gives a pre-release.
+## Releases
+
+A person releases a version with the tag `v<VERSION>`. Then
+`.github/workflows/release.yml` builds the image and publishes it with
+`SHA256SUMS` and the release notes. A tag with a `-`, such as `v0.1.0-alpha.3`,
+gives a pre-release.
+
+Each day, `.github/workflows/update.yml` looks for a new release of Traefik
+Proxy, Traefik Hub and git-sync in the same major version. When it finds one, it
+pins the image, updates nixpkgs, runs all checks, increments `VERSION`, and
+publishes a new release. A new major version needs a person. To test the update
+without a release, start the workflow by hand: `dry_run` is the default there.
+
+The release notes list:
+
+- the components that changed since the previous release, with links to their
+  release notes, and the commits;
+- the published Traefik Proxy advisories that the release fixes, and the ones
+  that still affect it;
+- the known vulnerabilities that govulncheck finds in the three binaries.
+
+Traefik Hub has no public advisory list, and nothing scans the OS packages.
 
 `nix/images.nix` pins each container image by digest, and `flake.lock` pins
 nixpkgs.

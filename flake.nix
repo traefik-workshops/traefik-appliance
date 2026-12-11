@@ -8,6 +8,8 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      images = import ./nix/images.nix;
+      release = name: pkgs.lib.removePrefix "v" images.${name}.finalImageTag;
       binaries = pkgs.callPackage ./nix/pkgs/binaries.nix { };
       appliance-py = pkgs.callPackage ./nix/pkgs/appliance-py.nix { };
     in
@@ -42,11 +44,20 @@
 
       checks.${system} = {
         binaries-version = pkgs.runCommand "binaries-version" { } ''
-          ${binaries}/bin/traefik version | grep -F 3.8.1
-          ${binaries}/bin/traefik-hub version | grep -F 3.21.14
-          ${binaries}/bin/git-sync --version | grep -F v4.8.1
+          ${binaries}/bin/traefik version | grep -F ${release "traefik"}
+          ${binaries}/bin/traefik-hub version | grep -F ${release "traefik-hub"}
+          ${binaries}/bin/git-sync --version | grep -F ${images.git-sync.finalImageTag}
           touch $out
         '';
+        scripts =
+          pkgs.runCommand "scripts-tests"
+            { nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.pytest ])) ]; }
+            ''
+              cp -r ${./scripts} scripts
+              mkdir nix && cp ${./nix/images.nix} nix/images.nix
+              PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider scripts/tests
+              touch $out
+            '';
         pytest = appliance-py;
         boot = import ./nix/tests/boot.nix { inherit pkgs; };
         config = import ./nix/tests/config.nix { inherit pkgs; };

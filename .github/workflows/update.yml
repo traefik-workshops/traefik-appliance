@@ -1,0 +1,88 @@
+# Each day, look for a new release of each pinned container image: Traefik
+# Proxy, Traefik Hub and git-sync, in the same major version. When there is
+# one, pin it, update nixpkgs, run all checks, and publish a new release.
+name: update
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Find, test and build the update, but do not push or publish it
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the release notes compare with the previous tag
+
+      # The action also enables KVM. The VM tests and the image build use it.
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - name: Find new releases of the pinned images
+        run: >-
+          nix shell --inputs-from . nixpkgs#skopeo nixpkgs#nix-prefetch-docker --command
+          python3 scripts/update_pins.py --message "$RUNNER_TEMP/message"
+
+      - name: Stop when no image changed
+        id: pins
+        run: |
+          if git diff --quiet; then
+            echo "No pinned image has a new release." >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --stat
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Update nixpkgs
+        if: steps.pins.outputs.changed == 'true'
+        run: nix flake update nixpkgs
+
+      - name: Run all checks
+        if: steps.pins.outputs.changed == 'true'
+        run: nix flake check -L
+
+      - name: Commit and tag
+        if: steps.pins.outputs.changed == 'true'
+        run: |
+          version=$(tr -d '\n' < VERSION)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --all --quiet --file "$RUNNER_TEMP/message"
+          git tag --annotate "v$version" --message "Traefik appliance $version"
+          echo "TAG=v$version" >> "$GITHUB_ENV"
+
+      - name: Build the image and the release notes
+        if: steps.pins.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: nix shell --inputs-from . nixpkgs#govulncheck --command scripts/release.sh out
+
+      - name: Show the release notes
+        if: steps.pins.outputs.changed == 'true'
+        run: cat out/RELEASE-NOTES.md >> "$GITHUB_STEP_SUMMARY"
+
+      # A push with the workflow token starts no other workflow, so the
+      # release workflow does not build this tag a second time.
+      - name: Push and publish
+        if: steps.pins.outputs.changed == 'true' && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git push origin HEAD:main "$TAG"
+          scripts/publish.sh "$TAG" out

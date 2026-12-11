@@ -22,22 +22,9 @@ fi
 install -m 0644 "$image" "$out/$name"
 (cd "$out" && sha256sum "$name" > SHA256SUMS)
 
-nixpkgs_rev=$(jq -r '.nodes.nixpkgs.locked.rev' "$root/flake.lock")
-images=$(nix eval --raw --file "$root/nix/images.nix" --apply '
-  images: builtins.concatStringsSep "\n" (map
-    (i: "- `${i.imageName}:${i.finalImageTag}@${i.imageDigest}`")
-    (builtins.attrValues images))')
-
-cat > "$out/RELEASE-NOTES.md" <<NOTES
-# Traefik appliance $version
-
-- Image: \`$name\`
-- SHA-256: \`$(cut -d' ' -f1 "$out/SHA256SUMS")\`
-- nixpkgs: \`$nixpkgs_rev\`
-
-The binaries come from these container images:
-
-$images
-NOTES
+binaries=$(nix build "$root#binaries" --no-link --print-out-paths)
+python3 "$root/scripts/release_notes.py" --version "$version" --image "$name" \
+  --sha256 "$(cut -d' ' -f1 "$out/SHA256SUMS")" --binaries "$binaries/bin" \
+  > "$out/RELEASE-NOTES.md"
 
 echo "release: $out/$name ($(du -h "$out/$name" | cut -f1))"
