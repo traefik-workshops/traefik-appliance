@@ -17,8 +17,9 @@ setup() {
   DIRS+=("$FAKE_DIR")
   export FAKE_DIR
   mkdir -p "$FAKE_DIR/bin"
-  cat >"$FAKE_DIR/bin/curl" <<'FAKE'
-#!/usr/bin/env bash
+  # The Nix build sandbox has no /usr/bin/env.
+  printf '#!%s\n' "$BASH" >"$FAKE_DIR/bin/curl"
+  cat >>"$FAKE_DIR/bin/curl" <<'FAKE'
 method=GET url="" body="" write="" hdrfile="" config=""
 headers=()
 while [ $# -gt 0 ]; do

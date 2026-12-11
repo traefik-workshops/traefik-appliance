@@ -69,6 +69,20 @@
               PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider scripts/tests
               touch $out
             '';
+        terraform-scripts =
+          pkgs.runCommand "terraform-scripts-tests"
+            {
+              nativeBuildInputs = [
+                pkgs.jq
+                pkgs.shellcheck
+              ];
+            }
+            ''
+              cp -r ${./terraform} terraform
+              shellcheck terraform/modules/*/scripts/*.sh terraform/modules/*/tests/*.sh
+              for test in terraform/modules/*/tests/*_test.sh; do bash "$test"; done
+              touch $out
+            '';
         pytest = appliance-py;
         docs = self.packages.${system}.docs-site;
         boot = import ./nix/tests/boot.nix { inherit pkgs; };

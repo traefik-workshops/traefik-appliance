@@ -28,8 +28,8 @@ VM_LIST='.method == "GET" and (.url | contains("/vms?"))'
 
 setup_drain() {
   setup
-  cat >"$FAKE_DIR/bin/sleep" <<'FAKE'
-#!/usr/bin/env bash
+  printf '#!%s\n' "$BASH" >"$FAKE_DIR/bin/sleep"
+  cat >>"$FAKE_DIR/bin/sleep" <<'FAKE'
 jq -cn --arg s "$1" '{method:"SLEEP", url:$s}' >>"$FAKE_DIR/calls.jsonl"
 FAKE
   chmod +x "$FAKE_DIR/bin/sleep"
