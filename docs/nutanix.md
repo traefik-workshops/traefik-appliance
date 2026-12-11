@@ -13,7 +13,8 @@ balancer session:
 The session sends traffic to each VM that has the category and passes the
 health check. The example in
 [`terraform/examples/nutanix`](../terraform/examples/nutanix) calls both
-modules.
+modules. [Examples](examples/README.md#opentofu) has short snippets that use
+the modules from a release tag.
 
 ## What you need
 
@@ -89,6 +90,28 @@ encrypted, or in a backend with access control.
 Do not commit `terraform.tfvars` or `cloud-config.yaml`. The second file holds
 secrets.
 
+## Use the modules in your own code
+
+Give each module a source with a release tag:
+
+```hcl
+module "lb" {
+  source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-flow-lb?ref=v0.1.0-alpha.3"
+  # ...
+}
+
+module "appliance" {
+  source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-appliance?ref=v0.1.0-alpha.3"
+  # ...
+}
+```
+
+The `ref` selects the version of the module code. The inputs
+`appliance_version` and `image` select the version of the VM image.
+
+[Examples](examples/README.md#opentofu) has three snippets: a set of 2 VMs, a
+rollout to a new version, and a set that runs Traefik Hub.
+
 ## Ports: declare all of them at the start
 
 Declare all entry point ports of Traefik when you create the session.
@@ -129,6 +152,8 @@ version, the image, `cloud_config`, `config_generation`, the cluster, the
 project, the subnet, the category and the VM size. The VMs read `cloud_config`
 at the first boot only, so a change of the document needs new VMs. Change
 `config_generation` to replace the VMs with the same inputs.
+[`examples/terraform/rollout`](examples/terraform/rollout/main.tf) keeps the
+version in `terraform.tfvars`, so a rollout is a change of two values.
 
 An apply with a new generation does these steps:
 
