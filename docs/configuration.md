@@ -22,7 +22,7 @@ dynamic/              # the file provider directory, with its subdirectories
 ...                   # other files, for example a CA certificate
 ```
 
-[`examples/config-repo`](examples/config-repo) is a complete example.
+[The example repository](examples/README.md#a-configuration-repository) is a complete example.
 
 The directory `config.git.path` must exist in the commit, and
 `static/traefik.yaml` must not be a symbolic link. Else the appliance refuses

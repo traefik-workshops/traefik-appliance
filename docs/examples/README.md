@@ -3,7 +3,6 @@
 Each example is a real file. Copy it, and replace each `<...>` value. The
 values `AAAA...` and `AGE-SECRET-KEY-1...` are also placeholders.
 
-> [!WARNING]
 > Do not commit a cloud-init document with real values. It holds secrets.
 
 - [cloud-init documents](#cloud-init-documents)
@@ -35,7 +34,7 @@ gives each VM its VM name as host name.
 
 ## A configuration repository
 
-The directory [config-repo/](config-repo) is a small configuration repository.
+The directory `config-repo/` is a small configuration repository.
 Copy its content to the root of a new Git repository.
 
 | File | What it does |
@@ -84,6 +83,6 @@ image_sha256      = "<sha256 of its qcow2 file, from SHA256SUMS of the release>"
 The apply creates the new VMs, waits until they are HEALTHY, drains the old VMs,
 and then deletes them. [Rollout](../nutanix.md#rollout) tells each step.
 
-[`terraform/examples/nutanix`](../../terraform/examples/nutanix) is the full
+[`terraform/examples/nutanix`](https://github.com/traefik-workshops/traefik-appliance/tree/main/terraform/examples/nutanix) is the full
 example, with variables, outputs and a plan test. Do not copy these snippets
 into it. [Deploy on Nutanix AHV](../nutanix.md) tells how the modules work.

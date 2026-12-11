@@ -17,7 +17,7 @@ Give one document, not a multipart MIME message. On AHV, the base64 form of the
 document must be 32000 bytes or less.
 
 The key `traefik_appliance` holds the appliance parameters. The file
-[schema/traefik-appliance.v1.json](../schema/traefik-appliance.v1.json) defines
+[schema/traefik-appliance.v1.json](https://github.com/traefik-workshops/traefik-appliance/blob/main/schema/traefik-appliance.v1.json) defines
 it. This is the smallest document:
 
 ```yaml
@@ -95,7 +95,7 @@ key is not in the cloud-init schema. This is expected.
 ## Validation
 
 At the first boot, the appliance validates the key against
-[the schema](../schema/traefik-appliance.v1.json) and these rules:
+[the schema](https://github.com/traefik-workshops/traefik-appliance/blob/main/schema/traefik-appliance.v1.json) and these rules:
 
 - An unknown key, a missing required key, or an unknown `version` is invalid.
 - `config.git.url` starts with `https://`, `http://`, `git://`, `file://` or

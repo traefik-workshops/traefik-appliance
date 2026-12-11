@@ -1,7 +1,8 @@
 # Documentation
 
-Start with the [quick start](../README.md#-quick-start) in the README. Then
-read the page for your task:
+Start with the
+[quick start](https://github.com/traefik-workshops/traefik-appliance#-quick-start)
+in the README. Then read the page for your task:
 
 - 🎛️ [Parameters](parameters.md): write the cloud-init document of the VMs.
 - 🗂️ [The configuration repository](configuration.md): write the Traefik configuration in Git, and know how a commit goes live.

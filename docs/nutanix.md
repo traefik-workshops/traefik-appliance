@@ -3,16 +3,16 @@
 Two OpenTofu modules deploy a set of appliance VMs behind a Flow network load
 balancer session:
 
-- [`nutanix-flow-lb`](../terraform/modules/nutanix-flow-lb/README.md) creates
+- [`nutanix-flow-lb`](https://github.com/traefik-workshops/traefik-appliance/blob/main/terraform/modules/nutanix-flow-lb/README.md) creates
   the category of the set and the session: the virtual IP address (VIP), the
   ports, and the health check.
-- [`nutanix-appliance`](../terraform/modules/nutanix-appliance/README.md)
+- [`nutanix-appliance`](https://github.com/traefik-workshops/traefik-appliance/blob/main/terraform/modules/nutanix-appliance/README.md)
   uploads the image, creates the VMs with the category, and replaces them in a
   rollout.
 
 The session sends traffic to each VM that has the category and passes the
 health check. The example in
-[`terraform/examples/nutanix`](../terraform/examples/nutanix) calls both
+[`terraform/examples/nutanix`](https://github.com/traefik-workshops/traefik-appliance/tree/main/terraform/examples/nutanix) calls both
 modules. [Examples](examples/README.md#opentofu) has short snippets that use
 the modules from a release tag.
 

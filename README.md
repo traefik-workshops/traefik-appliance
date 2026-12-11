@@ -4,7 +4,6 @@ A virtual machine (VM) image that runs Traefik. You import the image, you give
 it a small cloud-init document, and it serves your sites with the Traefik
 configuration from your Git repository.
 
-> [!NOTE]
 > The appliance is an alpha. Nutanix AHV is the first platform.
 
 ## 🧭 What it is
@@ -44,7 +43,7 @@ balancer, use OpenTofu: see [Deploy on Nutanix AHV](docs/nutanix.md).
    [release](https://github.com/traefik-workshops/traefik-appliance/releases).
    Compare its SHA-256 with the file `SHA256SUMS` of the release.
 2. Make a Git repository. Copy `static/traefik.yaml` and `dynamic/app.yaml`
-   from [the example repository](docs/examples/config-repo), and replace the
+   from [the example repository](docs/examples/README.md#a-configuration-repository), and replace the
    server addresses. Add your certificates later: see
    [Certificates](docs/certificates.md).
 3. Write the cloud-init document. This is the smallest document:

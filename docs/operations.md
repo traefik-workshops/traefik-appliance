@@ -14,7 +14,7 @@ how to build and test the appliance. It also lists the limits of the appliance.
 ## Releases
 
 A person releases a version with the tag `v<VERSION>`. `VERSION` is the
-content of the file [`VERSION`](../VERSION):
+content of the file [`VERSION`](https://github.com/traefik-workshops/traefik-appliance/blob/main/VERSION):
 
 ```sh
 version=$(cat VERSION)
@@ -22,7 +22,7 @@ git tag --annotate "v$version" --message "Traefik appliance $version"
 git push origin "v$version"
 ```
 
-Then [`release.yml`](../.github/workflows/release.yml) does these steps:
+Then [`release.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/release.yml) does these steps:
 
 1. It checks that the tag is `v` and the content of `VERSION`.
 2. It checks the versions of the binaries, and runs the unit tests of the
@@ -40,7 +40,7 @@ a branch.
 
 ## Automatic updates
 
-Each day at 05:23 UTC, [`update.yml`](../.github/workflows/update.yml) does
+Each day at 05:23 UTC, [`update.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/update.yml) does
 these steps:
 
 1. It looks for a new release of Traefik Proxy, Traefik Hub and git-sync, in
@@ -67,7 +67,7 @@ update, but it does not push or publish it.
 
 ## What the release notes contain
 
-[`scripts/release_notes.py`](../scripts/release_notes.py) writes the release
+[`scripts/release_notes.py`](https://github.com/traefik-workshops/traefik-appliance/blob/main/scripts/release_notes.py) writes the release
 notes. They contain:
 
 - the name of the image file, its SHA-256 checksum and the nixpkgs revision;
@@ -90,7 +90,7 @@ fixes. Nothing scans the OS packages from nixpkgs.
 
 ## Continuous integration
 
-[`ci.yml`](../.github/workflows/ci.yml) runs `nix flake check` for each push
+[`ci.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/ci.yml) runs `nix flake check` for each push
 to a branch and for each pull request.
 
 ## Build and test
@@ -115,8 +115,8 @@ nix shell --inputs-from . nixpkgs#govulncheck --command scripts/release.sh out
 ```
 
 The OpenTofu modules have their own tests. See
-[`nutanix-appliance`](../terraform/modules/nutanix-appliance/README.md#tests) and
-[`nutanix-flow-lb`](../terraform/modules/nutanix-flow-lb/README.md#tests).
+[`nutanix-appliance`](https://github.com/traefik-workshops/traefik-appliance/blob/main/terraform/modules/nutanix-appliance/README.md#tests) and
+[`nutanix-flow-lb`](https://github.com/traefik-workshops/traefik-appliance/blob/main/terraform/modules/nutanix-flow-lb/README.md#tests).
 
 ## Pins
 

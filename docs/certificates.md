@@ -23,7 +23,6 @@ behind the load balancer.
 
 ## 1. Traefik Hub `distributedAcme` with Vault
 
-> [!NOTE]
 > This method is planned. It is not available yet: the appliance refuses
 > `certificatesResolvers` today.
 
@@ -70,7 +69,7 @@ SOPS file holds the certificate and its private key.
 ### Set up SOPS
 
 Do these steps in the root of the configuration repository.
-[`examples/config-repo`](examples/config-repo) has each file.
+[The example repository](examples/README.md#a-configuration-repository) has each file.
 
 1. Make an age key pair for the appliances:
 
