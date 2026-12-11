@@ -110,10 +110,17 @@ line. Then write the `END` line.
 [`.gitleaks.toml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.gitleaks.toml)
 accepts only this form. gitleaks refuses a different placeholder, such as `...`.
 
+## Repository rules
+
+- `main` takes changes only through a pull request with green checks. Nobody
+  can push to `main` directly, and a workflow cannot either.
+- Only a repository admin can create, move or delete a `v*` tag.
+- A published release is immutable: its assets and its tag cannot change.
+
 ## Releases
 
-A maintainer releases a version with the tag `v<VERSION>`, where `<VERSION>`
-is the content of the file
+A maintainer with the admin role releases a version with the tag
+`v<VERSION>`, where `<VERSION>` is the content of the file
 [`VERSION`](https://github.com/traefik-workshops/traefik-appliance/blob/main/VERSION):
 
 ```sh
@@ -132,6 +139,9 @@ pre-release.
 
 The release workflow does not run the VM tests, and it does not check that CI
 passed on the tagged commit. Tag a commit on which CI is green.
+
+A published release and its assets cannot change, so a fix needs a new
+version.
 
 A maintainer can also start the release workflow by hand on the tag, for
 example after a failed run. It refuses to run on a branch. `scripts/publish.sh`
@@ -153,8 +163,9 @@ same major version. If there is one, it:
     notes, and publishes the release.
 
 The workflow pushes the commit and the tag in one atomic push: either both
-reach GitHub, or neither does. GitHub starts no workflow for a push made with
-the workflow token, so `release.yml` does not build the same tag again.
+reach GitHub, or neither does. The rules of `main` refuse this push, so a run
+with `dry_run` set to `false` fails at the push and publishes nothing. Use a
+dry run until the workflow opens a pull request.
 
 A maintainer starts the workflow by hand. It ran each day until 2026-12-11;
 the schedule stays off until the workflow opens a pull request for a person to
