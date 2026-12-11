@@ -21,9 +21,10 @@ class State:
         try:
             data = json.loads(paths.state.read_text())
         except ValueError:
-            # A power loss can cut the file. With no applied revision, the run applies the synced commit again.
-            print("appliance-apply: state.json does not decode, so the state starts empty", flush=True)
-            return cls()
+            # A power loss can cut the file. Each save happens while live is the applied revision.
+            print("appliance-apply: state.json does not decode, so the state starts from the live revision", flush=True)
+            live = paths.live.readlink().name if paths.live.is_symlink() else None
+            return cls(applied=live, last_good=live)
         return cls(**{f.name: data.get(f.name) for f in fields(cls)})
 
     def save(self, paths: Paths) -> None:

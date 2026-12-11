@@ -485,14 +485,37 @@ def test_state_round_trip(paths):
 
 
 @pytest.mark.parametrize("text", ["", "{\"processed\": \"re", "\0\0\0"])
-def test_state_file_that_does_not_decode_after_a_power_loss_serves_the_synced_commit(paths, text, capsys):
+def test_state_file_cut_by_a_power_loss_keeps_the_live_revision(paths, text, capsys):
     commit(paths, "rev1")
-    A.run(paths, FakeHost(paths))
+    host = FakeHost(paths)
+    A.run(paths, host)
+    commit(paths, "rev2", dynamic="x: !!int foo\n")
+    A.run(paths, host)
     paths.state.write_text(text)
     host = reboot(paths)
-    assert host.revision() == "rev1"
+    assert (host.revision(), host.header("Refused")) == ("rev1", "rev2")
     assert State.load(paths).applied == "rev1"
-    assert "appliance-apply: state.json does not decode, so the state starts empty\n" in capsys.readouterr().out
+    message = "appliance-apply: state.json does not decode, so the state starts from the live revision\n"
+    assert message in capsys.readouterr().out
+
+
+def test_state_file_cut_by_a_power_loss_on_a_vm_that_serves_nothing(paths):
+    commit(paths, "rev1")
+    A.run(paths, FakeHost(paths, broken={"rev1"}), boot=True)
+    paths.state.write_text("")
+    assert reboot(paths).revision() == "rev1"
+
+
+def test_state_file_cut_by_a_power_loss_keeps_a_static_change_pending(paths):
+    commit(paths, "rev1")
+    host = FakeHost(paths)
+    A.run(paths, host)
+    commit(paths, "rev2", static=STATIC_2)
+    A.run(paths, host)
+    paths.state.write_text("")
+    host = reboot(paths)
+    assert (host.revision(), host.header("Pending")) == ("rev1", "rev2")
+    assert live(paths) == "rev1"
 
 
 def test_snapshot_is_on_the_disk_before_live_points_to_it(paths, monkeypatch):
