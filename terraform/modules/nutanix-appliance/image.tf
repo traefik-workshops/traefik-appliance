@@ -1,6 +1,6 @@
 # The image of the version: an image that is in Prism Central (image.ext_id), an
 # image with the same name, checksum and project, or a new upload that Prism
-# Central downloads and checks against image.sha256.
+# Central downloads and gets image.sha256 to check.
 
 locals {
   upload     = var.image.url != null
