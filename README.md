@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/images/logo.png" alt="Traefik appliance logo: a gopher chef holds a freshly baked Traefik appliance" width="240"></p>
+
 # Traefik appliance
 
 A NixOS virtual machine image that runs Traefik Proxy, or Traefik Hub when you

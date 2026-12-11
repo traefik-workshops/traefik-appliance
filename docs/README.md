@@ -1,3 +1,5 @@
+![Traefik appliance logo: a gopher chef holds a freshly baked Traefik appliance](assets/images/logo.png)
+
 # Traefik appliance
 
 The Traefik appliance is a NixOS virtual machine (VM) image that runs Traefik
