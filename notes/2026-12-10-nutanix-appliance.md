@@ -3,7 +3,7 @@
 ## Task
 
 Port the VMs, the image and the health wait of the earlier lab code into a module
-that deploys a set of appliances with the inputs of section 9.1 of the design.
+that deploys a set of appliances with the inputs of the design.
 
 ## Decisions and changes from the design and the plan
 
@@ -49,7 +49,7 @@ that deploys a set of appliances with the inputs of section 9.1 of the design.
 - **Health wait timeout** is 900 s and the poll is 10 s, as constants (the design
   lists no input for them).
 - **The drain is one step after the health wait, for all old VMs together.**
-  The design drains each old VM before its delete (section 9.3, step 4), and the
+  The design drains each old VM before its delete, and the
   plan puts the drain in a destroy-time step of one resource for each VM. That
   does not work: the old VMs of a new generation are deposed objects
   (`create_before_destroy`), and OpenTofu 1.13 does not run a destroy-time step

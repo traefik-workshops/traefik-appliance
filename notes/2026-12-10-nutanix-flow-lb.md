@@ -15,16 +15,16 @@ generic module: inputs `name`, `vpc_ext_id`, `vip`, `ports`, `health`.
   `nutanix-appliance` finds the sessions by the category in the VPC of its
   subnet, as the lab code does. This also works after a replacement of the
   session, which gives it a new extId, and with one session for each port if
-  spike Q3 fails.
+  one session cannot serve several ports.
 - **No `health.protocol`.** The v4 `HealthCheck` object has only
   `intervalSecs`, `timeoutSecs`, `successThreshold` and `failureThreshold`. The
   check uses the protocol of the listener.
 - **One protocol for each session.** The listener has one `protocol`. The input
   `ports` takes a protocol for each port, and a validation refuses a mix.
 - **Several ports.** The listener gets one port range for each port, and the
-  targets get one category target for each port. Spike Q3 must show that Flow
-  sends a connection on port A to port A of a member. If not, use one session
-  for each port.
+  targets get one category target for each port. A test on Flow must show
+  that Flow sends a connection on port A to port A of a member. If not, use one
+  session for each port.
 - **The health check defaults** are those of the design (3 successes), not those
   of the lab code (2 successes).
 - **The identity of a session** in `lb-session.sh` now sorts the ports and the

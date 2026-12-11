@@ -5,7 +5,7 @@ Date: 2026-12-10.
 ## Task
 
 The apply step does not trust a reload. It reads the revision probe until the
-probe shows the new revision (design section 8.4). The `config` VM test checks
+probe shows the new revision. The `config` VM test checks
 this with three kinds of bad commits.
 
 ## Results
