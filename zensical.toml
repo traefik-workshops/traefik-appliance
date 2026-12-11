@@ -35,6 +35,7 @@ features = [
   "navigation.instant",
   "navigation.top",
   "search.highlight",
+  "toc.follow",
 ]
 
 [[project.theme.palette]]
