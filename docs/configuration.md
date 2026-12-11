@@ -199,21 +199,28 @@ in lower case. The static file can use these top-level keys:
 | `api` | Allowed, except `api.insecure`. |
 | `ping` | Allowed. The appliance replaces it. |
 | `log`, `accessLog` | Allowed, except `filePath`. Traefik writes to the journal. |
-| `hub` | Only with a Hub token. The appliance replaces `tokenFilePath` and refuses `platformURL`. |
+| `hub` | Only with a Hub token, and only `token` and `tokenFilePath`. The appliance replaces both. |
 | `experimental` | Only `otlpLogs`. |
 
 The appliance refuses every other key, for example `certificatesResolvers`,
-`ocsp`, `spiffe`, `experimental.plugins`, `experimental.localPlugins` and the
-providers other than `file`. Those keys load configuration or code from the
-network at run time, keep state that the appliance does not manage, or run
-code inside Traefik. `hub.platformURL` would send the Hub token to a server
-that the repository chooses.
+`ocsp`, `spiffe`, `experimental.plugins`, `experimental.localPlugins`, the
+providers other than `file`, and the other `hub` keys. Those keys load
+configuration or plugins from the network at run time, or keep state that the
+appliance does not manage.
 
 The allowed keys still reach the network. Metrics, tracing and OTLP exporters
-send data where the static file says, and with a Hub token the `hub` key
-accepts its own options, `hub.providers` and `hub.redis` included. Push access
-to the repository therefore controls the routing and the telemetry of each VM
-that follows it.
+send data where the static file says. Push access to the repository therefore
+controls the routing and the telemetry of each VM that follows it.
+
+### Who to trust with a Hub token
+
+In the Traefik Hub edition, trust each person who can push to the
+configuration repository with the Hub token. The checks of the appliance do
+not keep the token from these persons. Give push access only to persons who
+can have the Hub token.
+
+The `traefik` service can run only the Traefik Proxy, Traefik Hub and git-sync
+binaries of the image. Traefik cannot start other programs on the VM.
 
 Keep `providersThrottleDuration` well below 15 seconds. Traefik waits that
 long between two reloads, and the appliance refuses a commit that does not

@@ -96,7 +96,7 @@ or an X25519 key (`AGE-SECRET-KEY-1...`), and needs a release after
 
 | Key | Default | Example | Use |
 | --- | --- | --- | --- |
-| `traefik.hub_token` | none | a token | Runs Traefik Hub instead of Traefik Proxy. |
+| `traefik.hub_token` | none | a token | Runs Traefik Hub instead of Traefik Proxy. See [Who to trust with a Hub token](configuration.md#who-to-trust-with-a-hub-token). |
 | `traefik.shutdown_timeout` | `30s` | `45s` | How long open requests get when Traefik stops. |
 
 ### OTLP
