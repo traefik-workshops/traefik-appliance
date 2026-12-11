@@ -26,6 +26,9 @@ extra_css = ["assets/stylesheets/extra.css"]
 language = "en"
 logo = "assets/images/logo-small.png"
 favicon = "assets/images/favicon.png"
+# System fonts: the theme would load Inter and JetBrains Mono from Google
+# Fonts. docs/assets/stylesheets/extra.css sets the font stacks.
+font = false
 features = [
   "content.code.copy",
   "navigation.footer",
