@@ -179,6 +179,9 @@ def check_snapshot(src: Path) -> None:
             raise Refused(f"{DYNAMIC_DIR}/{name}: {reason}")
     for path in _dynamic_files(dynamic):
         rel = str(path.relative_to(src))
+        if path.name.lower() in sops.SUFFIXES:
+            reason = "Traefik reads this file; move the configuration file of sops to the root of the repository"
+            raise Refused(f"{rel}: {reason}")
         text = path.read_text(errors="replace")
         if "{{" not in text:
             data = decode(path, rel)

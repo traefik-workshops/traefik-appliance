@@ -409,9 +409,18 @@ def test_snapshot_refuses_a_link_to_an_encrypted_file(worktree, paths):
     assert reason.startswith("dynamic/tls.yaml: the file is encrypted with SOPS")
 
 
-@pytest.mark.parametrize("rel", ["static/.sops.yaml", "dynamic/.sops.yaml", "dynamic/more/.sops.yml"])
+SOPS_RULES = "creation_rules:\n  - age: age1qqqq\n"
+
+
+@pytest.mark.parametrize("rel", [".sops.yaml", "static/.sops.yaml"])
 def test_snapshot_keeps_the_configuration_file_of_sops(worktree, paths, rel):
-    rules = "creation_rules:\n  - age: age1qqqq\n"
-    write(worktree, "site/" + rel, rules)
+    write(worktree, "site/" + rel, SOPS_RULES)
     snap = make_snapshot(worktree, "site", "rev1", paths)
-    assert (snap / rel).read_text() == rules
+    assert (snap / rel).read_text() == SOPS_RULES
+
+
+@pytest.mark.parametrize("rel", ["dynamic/.sops.yaml", "dynamic/more/.sops.yml", "dynamic/.SOPS.yaml"])
+def test_snapshot_refuses_the_configuration_file_of_sops_in_the_dynamic_directory(worktree, paths, rel):
+    write(worktree, "site/" + rel, SOPS_RULES)
+    reason = refusal(make_snapshot, worktree, "site", "rev1", paths)
+    assert reason == f"{rel}: Traefik reads this file; move the configuration file of sops to the root of the repository"
