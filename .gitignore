@@ -12,3 +12,5 @@ __pycache__/
 /out/
 .DS_Store
 /site/
+*.egg-info/
+/uv.lock
