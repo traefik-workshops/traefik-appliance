@@ -63,6 +63,14 @@
                 "ssh_key": { "type": "string", "minLength": 1 },
                 "known_hosts": { "type": "string", "minLength": 1 }
               }
+            },
+            "sops": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["age_key"],
+              "properties": {
+                "age_key": { "type": "string", "pattern": "^AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}\\n?$" }
+              }
             }
           }
         }

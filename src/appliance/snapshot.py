@@ -6,10 +6,13 @@ from pathlib import Path
 
 import yaml
 
-from appliance.paths import Paths
+from appliance import sops
+from appliance.paths import TRAEFIK_USER, Paths
 
 STATIC_FILE = "static/traefik.yaml"
+STATIC_DIR = "static"
 DYNAMIC_DIR = "dynamic"
+PLAIN_MODE = 0o640
 # Traefik reads the dynamic files in byte order of their names, and keeps the
 # first definition of a name (notes/2026-12-11-dynamic-file-order.md).
 APPLIANCE_DIR_NAME = "!appliance"
@@ -173,6 +176,54 @@ def check_snapshot(src: Path) -> None:
             raise Refused(f"{rel}: the template uses a name that is reserved for the appliance")
 
 
+def _sops_files(directory: Path) -> list[Path]:
+    """Give the SOPS files in the directory, in the order that Traefik reads them."""
+    found = []
+    for dirpath, _, filenames in os.walk(directory):
+        found += [Path(dirpath) / name for name in filenames if sops.is_sops_name(name)]
+    return sorted(found)
+
+
+def _sops_pairs(base: Path, paths: Paths) -> list[tuple[Path, Path]]:
+    """Give (SOPS file, plaintext file) for each SOPS file of the dynamic directory, or refuse the layout."""
+    static = _sops_files(base / STATIC_DIR)
+    if static:
+        raise Refused(f"{static[0].relative_to(base)}: a static file cannot be a SOPS file")
+    pairs = []
+    for path in _sops_files(base / DYNAMIC_DIR):
+        rel = path.relative_to(base)
+        plain = path.with_name(sops.plain_name(path.name))
+        if path.is_symlink():
+            raise Refused(f"{rel}: a SOPS file must not be a symbolic link")
+        if os.path.lexists(plain) or any(plain == other for _, other in pairs):
+            raise Refused(f"{rel}: the decrypted name {plain.relative_to(base)} already exists")
+        pairs.append((path, plain))
+    if pairs and not paths.sops_age_key.is_file():
+        raise Refused(f"{pairs[0][0].relative_to(base)}: the file is a SOPS file, but the parameters give no age key")
+    return pairs
+
+
+def _write_plain(path: Path, data: bytes, paths: Paths) -> None:
+    """Only Traefik and root read the plaintext."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+    if paths.real:
+        shutil.chown(path, "root", TRAEFIK_USER)
+    os.chmod(path, PLAIN_MODE)
+
+
+def _decrypt_sops_files(base: Path, paths: Paths) -> None:
+    """Replace each SOPS file of the dynamic directory with its plaintext (notes/2026-12-11-sops.md)."""
+    for path, plain in _sops_pairs(base, paths):
+        try:
+            data = sops.decrypt(path, paths.sops_age_key)
+        except sops.SopsError as err:
+            raise Refused(f"{path.relative_to(base)}: {err.reason}") from None
+        _write_plain(plain, data, paths)
+        path.unlink()
+
+
 def _normalize_modes(base: Path) -> None:
     for dirpath, dirnames, filenames in os.walk(base):
         os.chmod(dirpath, 0o755)
@@ -194,8 +245,11 @@ def make_snapshot(worktree: Path, subpath: str, rev: str, paths: Paths) -> Path:
     shutil.rmtree(tmp, ignore_errors=True)
     try:
         shutil.copytree(src, tmp, symlinks=True, ignore=shutil.ignore_patterns(".git"))
-        check_snapshot(tmp)
+        # The link check comes before sops reads a file, and the plaintext gets its mode after the others.
+        _check_links(tmp)
         _normalize_modes(tmp)
+        _decrypt_sops_files(tmp, paths)
+        check_snapshot(tmp)
         os.symlink(paths.secrets, tmp / "secrets")
         os.rename(tmp, dest)
     except BaseException:

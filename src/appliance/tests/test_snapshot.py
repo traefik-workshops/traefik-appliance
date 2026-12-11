@@ -1,5 +1,6 @@
 import os
 import shutil
+import stat
 
 import pytest
 
@@ -290,3 +291,85 @@ def test_snapshot_refuses_a_link_to_a_path_of_the_appliance(worktree, rel, targe
     os.symlink(target, worktree / "site" / rel)
     reason = refusal(check_snapshot, worktree / "site")
     assert reason == f"{rel}: the symbolic link points to a path that is reserved for the appliance"
+
+
+TLS = "tls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+# The form of an age key, but not a key: the checksum is wrong.
+KEY_FORM = "AGE-SECRET-KEY-1" + "Q" * 58
+
+
+def give_key(paths, key=None):
+    paths.sops_age_key.parent.mkdir(parents=True, exist_ok=True)
+    paths.sops_age_key.write_text((key.identity if key else KEY_FORM) + "\n")
+
+
+def mode(path):
+    return stat.S_IMODE(path.lstat().st_mode)
+
+
+def test_snapshot_decrypts_each_sops_file_in_the_dynamic_directory(worktree, paths, age_key):
+    give_key(paths, age_key)
+    write(worktree, "site/dynamic/tls.sops.yaml", age_key.encrypt(TLS))
+    write(worktree, "site/dynamic/more/other.sops.yml", age_key.encrypt("http: {}\n"))
+    snap = make_snapshot(worktree, "site", "rev1", paths)
+    assert (snap / "dynamic/tls.yaml").read_text() == TLS
+    assert (snap / "dynamic/more/other.yml").read_text() == "http: {}\n"
+    assert sorted(os.listdir(snap / "dynamic")) == ["app.yaml", "more", "tls.yaml"]
+    assert sorted(os.listdir(snap / "dynamic/more")) == ["extra.toml", "other.yml"]
+    assert mode(snap / "dynamic/tls.yaml") == 0o640
+    assert mode(snap / "dynamic/more/other.yml") == 0o640
+    assert mode(snap / "dynamic/app.yaml") == 0o644
+
+
+def test_snapshot_refuses_a_sops_file_for_another_key_and_keeps_no_plaintext(worktree, paths, age_key, other_age_key):
+    give_key(paths, age_key)
+    write(worktree, "site/dynamic/a.sops.yaml", age_key.encrypt(TLS))
+    write(worktree, "site/dynamic/b.sops.yaml", other_age_key.encrypt(TLS))
+    reason = refusal(make_snapshot, worktree, "site", "rev1", paths)
+    assert reason == "dynamic/b.sops.yaml: the age key of the appliance cannot decrypt the file"
+    assert not any(paths.snapshots.iterdir())
+
+
+def test_snapshot_checks_the_decrypted_file(worktree, paths, age_key):
+    give_key(paths, age_key)
+    text = "http:\n  middlewares:\n    appliance:\n      headers: {}\n"
+    write(worktree, "site/dynamic/mw.sops.yaml", age_key.encrypt(text))
+    reason = refusal(make_snapshot, worktree, "site", "rev1", paths)
+    assert reason == "dynamic/mw.yaml: the name appliance is reserved for the appliance"
+
+
+def test_snapshot_refuses_a_sops_file_without_an_age_key(worktree, paths):
+    write(worktree, "site/dynamic/tls.sops.yaml", "sops: {}\n")
+    reason = refusal(make_snapshot, worktree, "site", "rev1", paths)
+    assert reason == "dynamic/tls.sops.yaml: the file is a SOPS file, but the parameters give no age key"
+    assert not any(paths.snapshots.iterdir())
+
+
+@pytest.mark.parametrize("rel", ["static/traefik.sops.yaml", "static/more/x.SOPS.yml"])
+def test_snapshot_refuses_a_sops_file_in_the_static_directory(worktree, paths, rel):
+    give_key(paths)
+    write(worktree, "site/" + rel, "sops: {}\n")
+    assert refusal(make_snapshot, worktree, "site", "rev1", paths) == f"{rel}: a static file cannot be a SOPS file"
+
+
+@pytest.mark.parametrize("existing", ["dynamic/tls.yaml", "dynamic/tls.yaml/x.yaml"])
+def test_snapshot_refuses_a_sops_file_whose_decrypted_name_exists(worktree, paths, existing):
+    give_key(paths)
+    write(worktree, "site/dynamic/tls.sops.yaml", "sops: {}\n")
+    write(worktree, "site/" + existing, "http: {}\n")
+    reason = refusal(make_snapshot, worktree, "site", "rev1", paths)
+    assert reason == "dynamic/tls.sops.yaml: the decrypted name dynamic/tls.yaml already exists"
+
+
+def test_snapshot_refuses_a_sops_file_that_is_a_symbolic_link(worktree, paths):
+    give_key(paths)
+    write(worktree, "site/enc/tls.sops.yaml", "sops: {}\n")
+    os.symlink("../enc/tls.sops.yaml", worktree / "site/dynamic/tls.sops.yaml")
+    reason = refusal(make_snapshot, worktree, "site", "rev1", paths)
+    assert reason == "dynamic/tls.sops.yaml: a SOPS file must not be a symbolic link"
+
+
+def test_snapshot_decrypts_no_file_outside_the_dynamic_and_static_directories(worktree, paths):
+    write(worktree, "site/certs/tls.sops.yaml", "sops: {}\n")
+    snap = make_snapshot(worktree, "site", "rev1", paths)
+    assert (snap / "certs/tls.sops.yaml").read_text() == "sops: {}\n"

@@ -20,6 +20,7 @@ class Paths:
         self.secrets = state / "secrets"
         self.hub_token = self.secrets / "hub-token"
         self.git_secret = state / "git-secret"
+        self.sops_age_key = state / "sops-age-key"
         self.gitsync_env = state / "git-sync.env"
         self.ca_bundle = state / "ca-bundle.pem"
         self.git = state / "git"

@@ -474,3 +474,43 @@ def test_error_while_processing_keeps_the_revision_for_the_next_run(paths, monke
     monkeypatch.setattr(A, "make_snapshot", real)
     assert A.run(paths, host) == 0
     assert host.revision() == "rev2"
+
+
+TLS = "tls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+
+
+def test_sops_revision_is_applied_and_serves_again_after_a_reboot(paths, age_key):
+    paths.sops_age_key.write_text(age_key.identity + "\n")
+    commit(paths, "rev1", files={"dynamic/tls.sops.yaml": age_key.encrypt(TLS)})
+    A.run(paths, FakeHost(paths), boot=True)
+    host = reboot(paths)
+    assert host.revision() == "rev1"
+    assert (paths.live / "dynamic/tls.yaml").read_text() == TLS
+    assert not os.path.lexists(paths.live / "dynamic/tls.sops.yaml")
+
+
+def test_sops_revision_that_does_not_decrypt_is_refused(paths, age_key, other_age_key, capsys):
+    paths.sops_age_key.write_text(age_key.identity + "\n")
+    commit(paths, "rev1")
+    host = FakeHost(paths)
+    A.run(paths, host)
+    commit(paths, "rev2", files={"dynamic/tls.sops.yaml": other_age_key.encrypt(TLS)})
+    A.run(paths, host)
+    reason = "dynamic/tls.sops.yaml: the age key of the appliance cannot decrypt the file"
+    assert (host.revision(), host.header("Refused")) == ("rev1", "rev2")
+    assert State.load(paths).refused_reason == reason
+    out = capsys.readouterr().out
+    assert f"appliance-apply: refused rev2: {reason}\n" in out
+    assert age_key.identity not in out and other_age_key.identity not in out
+
+
+def test_sops_file_without_an_age_key_is_refused(paths, capsys):
+    commit(paths, "rev1")
+    host = FakeHost(paths)
+    A.run(paths, host)
+    commit(paths, "rev2", files={"dynamic/tls.sops.yaml": "sops: {}\n"})
+    A.run(paths, host)
+    reason = "dynamic/tls.sops.yaml: the file is a SOPS file, but the parameters give no age key"
+    assert (host.revision(), host.header("Refused")) == ("rev1", "rev2")
+    assert State.load(paths).refused_reason == reason
+    assert f"appliance-apply: refused rev2: {reason}\n" in capsys.readouterr().out

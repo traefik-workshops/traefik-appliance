@@ -7,14 +7,24 @@ rec {
 
   cloudConfig = attrs: "#cloud-config\n" + builtins.toJSON attrs + "\n";
 
+  # Each name in fileSubstitutions is a placeholder in the user-data. The build
+  # puts the content of the file in its place, so that a test can give a key
+  # that a build makes.
   mkConfigDrive =
     {
       userData,
       uuid ? "11111111-2222-3333-4444-555555555555",
+      fileSubstitutions ? { },
     }:
     pkgs.runCommand "config-drive.iso" { nativeBuildInputs = [ pkgs.xorriso ]; } ''
       mkdir -p cd/openstack/latest
       cp ${pkgs.writeText "user_data" userData} cd/openstack/latest/user_data
+      chmod u+w cd/openstack/latest/user_data
+      ${pkgs.lib.concatStrings (
+        pkgs.lib.mapAttrsToList (placeholder: file: ''
+          substituteInPlace cd/openstack/latest/user_data --replace-fail ${pkgs.lib.escapeShellArg placeholder} "$(cat ${file})"
+        '') fileSubstitutions
+      )}
       echo '{"uuid": "${uuid}", "hostname": "appliance"}' > cd/openstack/latest/meta_data.json
       xorriso -as mkisofs -quiet -o $out -V config-2 -J -R cd
     '';
@@ -23,15 +33,20 @@ rec {
     {
       userData,
       netMatch ? "Name=eth0",
+      fileSubstitutions ? { },
     }:
     { config, lib, ... }:
+    let
+      drive = mkConfigDrive {
+        userData = userData config;
+        inherit fileSubstitutions;
+      };
+    in
     {
       imports = [ ../modules ];
       networking.hostName = lib.mkForce "";
       virtualisation.memorySize = 2048;
-      virtualisation.qemu.options = [
-        "-drive file=${mkConfigDrive { userData = userData config; }},media=cdrom,readonly=on"
-      ];
+      virtualisation.qemu.options = [ "-drive file=${drive},media=cdrom,readonly=on" ];
       systemd.services.appliance-params.environment.APPLIANCE_NET_MATCH = netMatch;
       systemd.services.appliance-params-stored.environment.APPLIANCE_NET_MATCH = netMatch;
     };
@@ -62,6 +77,7 @@ rec {
   gitUserData =
     {
       hostname,
+      git ? { },
       extra ? { },
     }:
     _:
@@ -74,7 +90,8 @@ rec {
           git = {
             url = "git://git/conf";
             period = "2s";
-          };
+          }
+          // git;
         };
       }
       // extra;

@@ -2,6 +2,7 @@ import copy
 import json
 import stat
 
+import jsonschema
 import pytest
 import yaml
 
@@ -9,6 +10,8 @@ from appliance import params as P
 from appliance.paths import Paths
 
 SECRET = "s3cr3t-T0K3N"
+# The form of an age key, but not a key: the checksum is wrong.
+AGE_KEY = "AGE-SECRET-KEY-1" + "QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L" + "Q" * 26
 
 MINIMAL = {
     "version": 1,
@@ -187,6 +190,9 @@ SECRET_CASES = [
     with_git(url=SECRET),
     with_git(path=SECRET + "/../.."),
     with_git(url="https://git.example/c.git", auth={"token": SECRET, "ssh_key": SECRET}),
+    with_git(sops={"age_key": SECRET}),
+    with_git(sops={"age_key": AGE_KEY + "\n" + SECRET}),
+    with_git(sops={"age_key": [SECRET]}),
 ]
 
 
@@ -375,3 +381,64 @@ def test_stored_only_renders_the_stored_params(root):
     paths.params.write_text(json.dumps(minimal(network={"address": "10.0.0.10/24"})))
     assert P.main(["--stored-only"]) == 0
     assert "Address=10.0.0.10/24" in paths.network_file.read_text()
+
+
+def test_age_key_is_valid():
+    P.validate(with_git(sops={"age_key": AGE_KEY}))
+    # A YAML block scalar adds a newline.
+    P.validate(with_git(sops={"age_key": AGE_KEY + "\n"}))
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "",
+        AGE_KEY[:-1],
+        AGE_KEY + "Q",
+        AGE_KEY.lower(),
+        AGE_KEY[:-1] + "B",
+        " " + AGE_KEY,
+        AGE_KEY + " ",
+        AGE_KEY + "\n\n",
+        "# public key: age1qqqq\n" + AGE_KEY,
+        AGE_KEY + "\n" + AGE_KEY,
+        "age1" + "q" * 58,
+    ],
+    ids=[
+        "empty", "short", "long", "lower-case", "not-bech32", "leading-space", "trailing-space",
+        "two-newlines", "comment", "two-keys", "public-key",
+    ],
+)
+def test_age_key_form_is_checked(value):
+    err = refused(with_git(sops={"age_key": value}))
+    assert (err.key, err.rule) == ("config.git.sops.age_key", "has an invalid format")
+
+
+def test_sops_needs_the_age_key():
+    assert refused(with_git(sops={})).key == "config.git.sops.age_key"
+    assert refused(with_git(sops={"age_key": AGE_KEY, "pgp": "x"})).key == "config.git.sops.pgp"
+
+
+def test_schema_checks_the_age_key_form():
+    validator = jsonschema.Draft202012Validator(json.loads(P.schema_path().read_text()))
+    assert list(validator.iter_errors(with_git(sops={"age_key": AGE_KEY}))) == []
+    errors = list(validator.iter_errors(with_git(sops={"age_key": AGE_KEY[:-1]})))
+    assert [e.validator for e in errors] == ["pattern"]
+
+
+def test_age_key_is_stored_for_root_only(root, capsys):
+    _, paths = run_main(root, with_git(sops={"age_key": AGE_KEY + "\n"}))
+    assert paths.sops_age_key.read_text() == AGE_KEY + "\n"
+    assert mode(paths.sops_age_key) == 0o600
+    assert paths.secrets not in paths.sops_age_key.parents
+    assert AGE_KEY not in capsys.readouterr().out
+    holders = [f for f in root.rglob("*") if f.is_file() and AGE_KEY in f.read_text()]
+    assert sorted(holders) == sorted([paths.params, paths.sops_age_key, paths.user_data])
+
+
+def test_no_age_key_removes_the_key_file(root):
+    paths = Paths(str(root))
+    paths.state_dir.mkdir(parents=True)
+    paths.sops_age_key.write_text(AGE_KEY + "\n")
+    run_main(root, minimal())
+    assert not paths.sops_age_key.exists()

@@ -23,6 +23,8 @@ DURATION_FACTOR = {"ms": 0.001, "s": 1, "m": 60, "h": 3600}
 SSH_URL = re.compile(r"^(ssh://|[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:)")
 URL_FORMS = re.compile(r"^(https://|http://|git://|file://|ssh://|[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:)")
 GIT_USERNAME = "appliance"
+# The Bech32 form of an age X25519 identity. A YAML block scalar adds one newline.
+AGE_KEY = re.compile(r"AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}\n?")
 
 
 class ParamsError(Exception):
@@ -137,6 +139,12 @@ def _check_git(git: dict) -> None:
             raise ParamsError("config.git.auth.known_hosts", "is required with ssh_key")
 
 
+def _check_sops(git: dict) -> None:
+    # In Python, the $ of the schema pattern also matches before a last newline.
+    if "sops" in git and not AGE_KEY.fullmatch(git["sops"]["age_key"]):
+        raise ParamsError("config.git.sops.age_key", "has an invalid format")
+
+
 def _check_ip(key: str, value: str, kind) -> None:
     try:
         kind(value)
@@ -164,6 +172,7 @@ def validate(params: dict) -> None:
     _check_version(params)
     _check_schema(params)
     _check_git(params["config"]["git"])
+    _check_sops(params["config"]["git"])
     _check_network(params.get("network", {}))
 
 
@@ -222,6 +231,14 @@ def _write_git_secrets(auth: dict, paths: Paths) -> None:
             remove(paths.git_secret / name)
 
 
+def _write_age_key(sops: dict | None, paths: Paths) -> None:
+    """Only root reads the key: Traefik must not read it, and git-sync does not need it."""
+    if sops:
+        write_file(paths.sops_age_key, _with_newline(sops["age_key"]), 0o600)
+    else:
+        remove(paths.sops_age_key)
+
+
 def _write_ca_bundle(paths: Paths, system_ca: Path | None, extra: str | None) -> None:
     content = _with_newline(system_ca.read_text()) if system_ca and system_ca.exists() else ""
     if extra:
@@ -259,6 +276,7 @@ def render(
     else:
         remove(paths.hub_token)
     _write_git_secrets(git.get("auth") or {}, paths)
+    _write_age_key(git.get("sops"), paths)
     write_file(paths.gitsync_env, _gitsync_env(git, resolved.get("proxy"), paths), 0o600)
     _write_ca_bundle(paths, system_ca, resolved.get("ca_bundle"))
     write_file(paths.network_file, network_unit(resolved.get("network"), net_match), 0o644)

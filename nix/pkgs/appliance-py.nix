@@ -1,6 +1,8 @@
 {
   lib,
   python3Packages,
+  age,
+  sops,
 }:
 let
   root = ../..;
@@ -25,5 +27,10 @@ python3Packages.buildPythonApplication {
     pyyaml
     jsonschema
   ];
-  nativeCheckInputs = [ python3Packages.pytestCheckHook ];
+  # The tests make throwaway age keys and SOPS files with the real programs.
+  nativeCheckInputs = [
+    python3Packages.pytestCheckHook
+    age
+    sops
+  ];
 }

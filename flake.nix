@@ -62,6 +62,7 @@
         boot = import ./nix/tests/boot.nix { inherit pkgs; };
         config = import ./nix/tests/config.nix { inherit pkgs; };
         shutdown = import ./nix/tests/shutdown.nix { inherit pkgs; };
+        sops = import ./nix/tests/sops.nix { inherit pkgs; };
         telemetry = import ./nix/tests/telemetry.nix { inherit pkgs; };
       };
 

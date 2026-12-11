@@ -1,8 +1,11 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 let
   cfg = config.appliance;
   common = {
-    path = [ config.systemd.package ];
+    path = [
+      config.systemd.package
+      pkgs.sops
+    ];
     after = [
       "appliance-params.service"
       "cloud-init.service"
@@ -32,6 +35,10 @@ let
       "AF_INET"
       "AF_INET6"
     ];
+    # sops can call a key service that a SOPS file from Git names. The apply
+    # step needs only the revision probe on the loopback address.
+    IPAddressAllow = "localhost";
+    IPAddressDeny = "any";
     RestrictNamespaces = true;
     RestrictSUIDSGID = true;
     LockPersonality = true;
