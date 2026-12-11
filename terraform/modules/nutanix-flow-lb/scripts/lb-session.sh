@@ -4,13 +4,15 @@
 #
 #   lb-session.sh create   POST LB_SPEC; adopt a session with the same name and
 #                          spec; delete and recreate one whose spec differs
+#                          and that selects the category of LB_SPEC
 #   lb-session.sh delete   delete the session named LB_NAME if its spec is still
 #                          LB_SPEC (a replacement can have made a new one)
 #
 # Environment: LB_NAME, LB_SPEC, LB_POLL (3), LB_BACKOFF (5),
 # NUTANIX_ENDPOINT, NUTANIX_PORT (9440), NUTANIX_USERNAME, NUTANIX_PASSWORD,
 # NUTANIX_INSECURE (false).
-# Exit: 0 done; 1 the task failed; 2 a missing variable or an API error.
+# Exit: 0 done; 1 the task failed, or a session of another set has the name;
+# 2 a missing variable or an API error.
 set -uo pipefail
 
 LIST=/api/networking/v4.4/config/load-balancer-sessions
@@ -114,12 +116,18 @@ delete_session() {
 }
 
 create() {
-  local existing answer task
+  local existing answer task category
   existing="$(find_session)" || return 2
   if [ -n "$existing" ]; then
     if [ "$(identity <<<"$existing")" = "$(identity <<<"$LB_SPEC")" ]; then
       log "session $LB_NAME exists with the same spec: adopted"
       return 0
+    fi
+    # Another set can use the same name: delete only a session that selects this set.
+    category="$(jq -r '.targetsConfig.categoryTargets[0].matchAll[0].extId' <<<"$LB_SPEC")"
+    if ! jq -e --arg cat "$category" '[.targetsConfig.categoryTargets[]?.matchAll[]?.extId] | index($cat)' <<<"$existing" >/dev/null; then
+      log "session $LB_NAME exists and does not select the category $category of this set: give the set another name"
+      return 1
     fi
     log "session $LB_NAME exists and its spec differs: replace it (the VIP is down meanwhile)"
     delete_session "$(jq -r '.extId' <<<"$existing")" || return $?

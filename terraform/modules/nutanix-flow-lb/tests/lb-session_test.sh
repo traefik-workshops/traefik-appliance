@@ -151,6 +151,18 @@ EOF
   check replace_says_why '[ -n "$(grep -i "differ" "$FAKE_DIR/out")" ]'
 }
 
+test_create_keeps_session_of_another_set() {
+  setup
+  local other; other=$(jq -c '.data[0].targetsConfig.categoryTargets[].matchAll[0].extId = "cat2"' <<<"$EXISTING")
+  cat >"$FAKE_DIR/scenario.sh" <<EOF
+respond() { case "\$1 \$2" in "GET "*"load-balancer-sessions?"*) BODY='$other' ;; esac; }
+EOF
+  local rc; rc=$(run_script create)
+  check other_set_exit_one '[ "$rc" = 1 ]'
+  check other_set_no_write '[ "$(count '"'"'.method != "GET"'"'"')" = 0 ]'
+  check other_set_says_why '[ -n "$(grep "does not select the category cat1" "$FAKE_DIR/out")" ]'
+}
+
 test_create_refused_by_api() {
   setup
   cat >"$FAKE_DIR/scenario.sh" <<EOF
@@ -242,6 +254,7 @@ test_create_adopts_same_session
 test_create_adopts_when_api_orders_ports_differently
 test_create_replaces_other_protocol
 test_create_replaces_other_session
+test_create_keeps_session_of_another_set
 test_create_refused_by_api
 test_create_task_failed
 test_delete_existing
