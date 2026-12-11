@@ -9,6 +9,7 @@
     ./git-sync.nix
     ./apply.nix
     ./traefik.nix
+    ./motd.nix
   ];
 
   options.appliance = {

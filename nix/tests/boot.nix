@@ -86,6 +86,14 @@ pkgs.testers.runNixOSTest (
           client.fail(f"{ssh} -o PubkeyAuthentication=no -o PreferredAuthentications=password,keyboard-interactive alice@{ip} true")
           client.fail(f"{ssh} -i /root/alice root@{ip} true")
 
+      with subtest("login messages"):
+          docs = "Documentation: https://github.com/traefik-workshops/traefik-appliance/tree/main/docs"
+          motd = appliance.succeed("grep -o 'motd=[^ ]*' /etc/pam.d/sshd | cut -d= -f2").strip()
+          appliance.succeed(f"grep -F 'Traefik appliance ' {motd}")
+          appliance.succeed(f"grep -F '{docs}' {motd}")
+          appliance.succeed(f"grep -F '{docs}' /etc/issue")
+          appliance.succeed("grep -F 'on \\n (\\4)' /etc/issue")
+
       with subtest("gate-closed"):
           appliance.fail("systemctl is-active traefik.service")
           client.succeed(f"rc=0; curl -s --connect-timeout 5 http://{ip}:443/ || rc=$?; test $rc -eq 7")
