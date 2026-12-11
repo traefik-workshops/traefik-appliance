@@ -66,7 +66,7 @@ variable "project_ext_id" {
 }
 
 variable "subnet_ext_id" {
-  description = "The extId of the overlay subnet of the VMs, in the VPC of the session. Its IPAM gives the addresses: keep at least 2 × vm_count free addresses for a rollout."
+  description = "The extId of the overlay subnet of the VMs, in the VPC of the session. Its IPAM gives the addresses: a rollout needs 2 × vm_count free addresses, or the old plus the new vm_count when the number changes."
   type        = string
 }
 

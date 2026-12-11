@@ -78,9 +78,8 @@ apply step.
 - `X-Appliance-Config-Refused` keeps the last refused commit after later good
   commits and after a reboot. A monitor should alert when the value changes,
   not when it is present.
-- A new VM applies the newest commit, pending or not. After a larger
-  `vm_count`, the new VMs can run a static file that the older VMs hold as
-  pending.
+- A new VM applies the newest commit, pending or not. A change of
+  `vm_count` starts a new generation, which replaces all VMs of the set.
 - Each VM decides alone. A commit reaches the VMs of a set within about one
   `config.git.period`, and a busy VM can refuse a commit that the others took,
   because it missed the 15-second limit.

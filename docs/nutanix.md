@@ -25,7 +25,9 @@ On Nutanix:
   through the `nutanix/nutanix` provider 2.5 and their own scripts. No minimum
   version is tested yet.
 - A VPC with an overlay subnet for the VMs. Its IP address management (IPAM)
-  gives the addresses, and a rollout needs 2 × `vm_count` free addresses.
+  gives the addresses. A rollout needs free addresses for the old VMs and the
+  new VMs: 2 × `vm_count`, or the old plus the new `vm_count` when the number
+  changes.
 - A static VIP in an overlay subnet of the same VPC.
 - A route out of the VPC for what the VMs reach: the Git server, NTP, DNS, the
   OTLP endpoint, and the Hub platform with a Hub token.
@@ -183,7 +185,7 @@ the VM resets those connections until Traefik serves a revision.
 
 A new generation replaces all VMs. A change of any of these inputs starts one:
 the version, the image, `cloud_config`, `config_generation`, the cluster, the
-project, the subnet, the category and the VM size. The VMs read
+project, the subnet, the category, the VM size and `vm_count`. The VMs read
 `cloud_config` at first boot only, so a change of the document needs new VMs.
 Change `config_generation` to replace the VMs with the same inputs, for
 example to apply a static change from Git. For a version change, see the
@@ -235,13 +237,13 @@ to an old VM until its health check fails.
 
 ### Change the number of VMs
 
-- A larger `vm_count` adds VMs in the same generation. The apply waits until
-  they are HEALTHY and drains nothing. The new VMs apply the newest commit of
-  the ref, even one that the older VMs hold as pending.
-- A smaller `vm_count` drains the VMs with the highest numbers and deletes
-  them.
-- `tofu destroy` deletes the VMs, the session, the category, the anti-affinity
-  policy and the image that the set uploaded. It does not drain the VMs.
+A change of `vm_count` is an ordinary rollout: the apply creates a new
+generation with the new number of VMs, then drains and deletes all old VMs.
+The subnet needs free addresses for the old VMs and the new VMs. Each new VM
+applies the newest commit of the ref.
+
+`tofu destroy` deletes the VMs, the session, the category, the anti-affinity
+policy and the image that the set uploaded. It does not drain the VMs.
 
 ### Roll back a version
 

@@ -142,6 +142,18 @@ or git-sync brings no new nixpkgs, and nothing scans the OS packages.
 Only the latest release gets security fixes. To report a vulnerability, see
 [`SECURITY.md`](https://github.com/traefik-workshops/traefik-appliance/blob/main/SECURITY.md).
 
+### Upgrade to 0.1.0-alpha.4
+
+- The generation of a set now includes `vm_count`. The first `tofu apply`
+  after you upgrade the modules to `v0.1.0-alpha.4` therefore replaces all VMs
+  of each set once. It is an ordinary rollout and needs 2 × `vm_count` free
+  addresses.
+- Under `hub`, the static file accepts only `token` and `tokenFilePath`.
+  Remove the other `hub` keys before the rollout: a new VM refuses a commit
+  that has one, and it then has no revision to serve.
+- The appliance refuses a commit with a `.sops.yaml` file in `dynamic/`. Move
+  that file to the root of the repository before the rollout.
+
 ## Limits
 
 Changes:

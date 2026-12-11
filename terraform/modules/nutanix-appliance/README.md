@@ -37,9 +37,9 @@ bash, curl and jq. The runner needs no path to the VMs.
 
 A generation is a hash of the version, the image checksum (or the image extId),
 `cloud_config`, `config_generation`, the cluster, the project, the subnet, the
-category and the VM size. The VM names carry it: `<name>-<generation>-<number>`.
-A new generation replaces all VMs, new VMs first. A change of `vm_count` adds or
-removes VMs and keeps the others.
+category, the VM size and `vm_count`. The VM names carry it:
+`<name>-<generation>-<number>`. A new generation replaces all VMs, new VMs
+first. A change of `vm_count` is a new generation too, so it replaces all VMs.
 
 The VMs read `cloud_config` at the first boot only. Without a `hostname` key,
 the module adds `hostname: <VM name>` to the user-data of each VM. AHV refuses a
@@ -48,7 +48,7 @@ at plan time.
 
 ## Rollout and drain
 
-For a new generation, or a change of `vm_count`, an apply:
+For a new generation, an apply:
 
 1. uploads or reuses the image;
 2. creates the new VMs, with the category;
