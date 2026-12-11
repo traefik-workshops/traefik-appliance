@@ -485,7 +485,7 @@ def test_sops_revision_is_applied_and_serves_again_after_a_reboot(paths, age_key
     A.run(paths, FakeHost(paths), boot=True)
     host = reboot(paths)
     assert host.revision() == "rev1"
-    assert (paths.live / "dynamic/tls.yaml").read_text() == TLS
+    assert yaml.safe_load((paths.live / "dynamic/tls.yaml").read_text()) == yaml.safe_load(TLS)
     assert not os.path.lexists(paths.live / "dynamic/tls.sops.yaml")
 
 

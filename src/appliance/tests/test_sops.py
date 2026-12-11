@@ -2,11 +2,17 @@ import os
 import re
 
 import pytest
+import yaml
 
 from appliance import sops as S
 
 PLAIN = "tls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
 WRONG_KEY = "the age key of the appliance cannot decrypt the file"
+
+
+def same_yaml(data: bytes, text: str) -> bool:
+    """sops writes the YAML again, for example with another indent."""
+    return yaml.safe_load(data) == yaml.safe_load(text)
 
 
 @pytest.mark.parametrize(
@@ -46,7 +52,7 @@ def encrypted(tmp_path, key, text=PLAIN):
 
 
 def test_decrypt_gives_the_plaintext(tmp_path, age_key):
-    assert S.decrypt(encrypted(tmp_path, age_key), age_key.file) == PLAIN.encode()
+    assert same_yaml(S.decrypt(encrypted(tmp_path, age_key), age_key.file), PLAIN)
 
 
 def test_decrypt_with_another_key_fails(tmp_path, age_key, other_age_key):
@@ -63,7 +69,7 @@ def test_decrypt_uses_only_the_key_file(tmp_path, age_key, other_age_key, monkey
 def test_decrypt_ignores_a_sops_config_file(tmp_path, age_key, monkeypatch):
     (tmp_path / ".sops.yaml").write_text("creation_rules: [\n")
     monkeypatch.chdir(tmp_path)
-    assert S.decrypt(encrypted(tmp_path, age_key), age_key.file) == PLAIN.encode()
+    assert same_yaml(S.decrypt(encrypted(tmp_path, age_key), age_key.file), PLAIN)
 
 
 def test_decrypt_refuses_a_changed_file(tmp_path, age_key):

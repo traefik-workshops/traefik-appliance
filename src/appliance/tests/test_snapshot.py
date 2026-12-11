@@ -3,6 +3,7 @@ import shutil
 import stat
 
 import pytest
+import yaml
 
 from appliance.paths import Paths
 from appliance.snapshot import Refused, check_snapshot, make_snapshot
@@ -312,8 +313,8 @@ def test_snapshot_decrypts_each_sops_file_in_the_dynamic_directory(worktree, pat
     write(worktree, "site/dynamic/tls.sops.yaml", age_key.encrypt(TLS))
     write(worktree, "site/dynamic/more/other.sops.yml", age_key.encrypt("http: {}\n"))
     snap = make_snapshot(worktree, "site", "rev1", paths)
-    assert (snap / "dynamic/tls.yaml").read_text() == TLS
-    assert (snap / "dynamic/more/other.yml").read_text() == "http: {}\n"
+    assert yaml.safe_load((snap / "dynamic/tls.yaml").read_text()) == yaml.safe_load(TLS)
+    assert yaml.safe_load((snap / "dynamic/more/other.yml").read_text()) == {"http": {}}
     assert sorted(os.listdir(snap / "dynamic")) == ["app.yaml", "more", "tls.yaml"]
     assert sorted(os.listdir(snap / "dynamic/more")) == ["extra.toml", "other.yml"]
     assert mode(snap / "dynamic/tls.yaml") == 0o640
