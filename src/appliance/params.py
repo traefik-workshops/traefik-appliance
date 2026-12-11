@@ -289,6 +289,8 @@ def render(
     if hub_token:
         dropin += f"ExecStart=\nExecStart={hub_binary} --configFile={TRAEFIK_CONFIG_DIR}/traefik.yaml\n"
     write_file(paths.traefik_dropin, dropin, 0o644)
+    # Each later boot reads params.json first. A power cut must not leave it empty.
+    os.sync()
     return settings
 
 

@@ -378,6 +378,14 @@ def test_stored_params_win(root):
     assert "new.example" not in paths.gitsync_env.read_text()
 
 
+def test_render_flushes_the_files_to_disk(root, monkeypatch):
+    paths = Paths(str(root))
+    seen = []
+    monkeypatch.setattr(P.os, "sync", lambda: seen.append(paths.params.exists() and paths.traefik_dropin.exists()))
+    P.render(minimal(), paths)
+    assert seen == [True]
+
+
 def test_stop_timeout_dropin(root):
     _, paths = run_main(root, minimal(traefik={"shutdown_timeout": "45s"}))
     assert paths.traefik_dropin.read_text() == "[Service]\nTimeoutStopSec=60s\n"
