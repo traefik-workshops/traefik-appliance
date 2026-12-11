@@ -336,7 +336,7 @@ def main(argv: list[str] | None = None) -> int:
         system_ca=system_ca,
         version=os.environ.get("APPLIANCE_VERSION", ""),
         net_match=os.environ.get("APPLIANCE_NET_MATCH", "Type=ether"),
-        hub_binary=os.environ.get("APPLIANCE_HUB_BINARY", ""),
+        hub_binary=os.environ["APPLIANCE_HUB_BINARY"],
     )
     remove(paths.params_error)
     if paths.real:

@@ -378,6 +378,15 @@ def test_stored_params_win(root):
     assert "new.example" not in paths.gitsync_env.read_text()
 
 
+def test_a_lost_hub_binary_variable_stops_before_any_file(root, monkeypatch):
+    monkeypatch.delenv("APPLIANCE_HUB_BINARY")
+    with pytest.raises(KeyError):
+        run_main(root, minimal())
+    paths = Paths(str(root))
+    assert not paths.params.exists()
+    assert not paths.traefik_dropin.exists()
+
+
 def test_render_flushes_the_files_to_disk(root, monkeypatch):
     paths = Paths(str(root))
     seen = []
