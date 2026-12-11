@@ -28,10 +28,14 @@ nix shell --inputs-from . nixpkgs#govulncheck --command scripts/release.sh out
 ## Tests
 
 [`ci.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/ci.yml)
-runs `nix flake check` on each push and pull request. The checks are:
+runs two jobs on each push and pull request.
+
+The job `check` runs `nix flake check`. The checks are:
 
 - `binaries-version`: the binaries in the image report the pinned versions;
 - `pytest` and `scripts`: the unit tests of the appliance and of the scripts;
+- `terraform-scripts`: shellcheck on the scripts of the OpenTofu modules, and
+  their shell tests, which run the scripts against a fake `curl`;
 - `docs`: the documentation site builds, with no broken link or anchor;
 - the VM tests, in QEMU:
   - `boot`: cloud-init, the users, the login messages, the closed gate, the
@@ -42,13 +46,16 @@ runs `nix flake check` on each push and pull request. The checks are:
   - `sops`: SOPS files, another age key, a reboot;
   - `telemetry`: OTLP export to a collector.
 
+The job `opentofu` runs `tofu init -lockfile=readonly` and `tofu test` in the
+two modules and in `terraform/examples/nutanix`. `tofu test` plans with a mock
+provider.
+
 What the tests leave out:
 
 - The VM tests build a test VM from the appliance modules, not the qcow2 image
   with its AHV settings. No test boots the release image.
-- Nothing tests the OpenTofu modules against a real Prism Central. The
-  modules have their own tests, which CI does not run: `tofu test` plans with
-  a mock provider, and the scripts run against a fake `curl`. See
+- Nothing tests the OpenTofu modules against a real Prism Central: the
+  module tests use a mock provider and a fake `curl`. See
   [`nutanix-appliance`](https://github.com/traefik-workshops/traefik-appliance/blob/main/terraform/modules/nutanix-appliance/README.md#tests)
   and
   [`nutanix-flow-lb`](https://github.com/traefik-workshops/traefik-appliance/blob/main/terraform/modules/nutanix-flow-lb/README.md#tests).
@@ -73,7 +80,8 @@ The hooks run on the files of each commit:
 - gitleaks, on the staged changes;
 - shellcheck and actionlint;
 - `tofu fmt -check`;
-- the Python unit tests, when a file in `src/` or `schema/` changes;
+- the Python unit tests, when a file in `src/` or `schema/`, or
+  `pyproject.toml`, changes;
 - the shell tests of the OpenTofu modules, when a file in `terraform/`
   changes.
 
@@ -94,7 +102,7 @@ pre-commit run --all-files
 runs the lint hooks on all the files for each push and pull request. It skips
 the two test hooks, because the `ci` workflow runs these tests. It also checks
 all the commit messages, and scans all the commits with gitleaks. A commit
-made with `git commit --no-verify` does not pass this check.
+made with `git commit --no-verify` does not skip these checks.
 
 An example in the documentation can show a private key. Put a placeholder in
 angle brackets, such as `<the private key>`, on the line after the `BEGIN`
@@ -115,14 +123,20 @@ git push origin "v$version"
 ```
 
 [`release.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/release.yml)
-then checks that the tag matches `VERSION`, checks the versions of the
-binaries, runs the unit tests of the appliance and of the scripts, builds the
-image, `SHA256SUMS` and the release notes with `scripts/release.sh`, and
-publishes the GitHub release with `scripts/publish.sh`. A tag with a `-`, such
-as `v0.1.0-alpha.3`, gives a pre-release.
+then checks that the tag matches `VERSION` and that the tagged commit is on
+`main`. It checks the versions of the binaries, runs the unit tests of the
+appliance and of the scripts, builds the image, `SHA256SUMS` and the release
+notes with `scripts/release.sh`, and publishes the GitHub release with
+`scripts/publish.sh`. A tag with a `-`, such as `v0.1.0-alpha.3`, gives a
+pre-release.
 
 The release workflow does not run the VM tests, and it does not check that CI
 passed on the tagged commit. Tag a commit on which CI is green.
+
+A maintainer can also start the release workflow by hand on the tag, for
+example after a failed run. It refuses to run on a branch. `scripts/publish.sh`
+fails when the tag already has a release, a draft included. After a failed
+upload, delete the draft release of the tag, then start the workflow.
 
 ## Update workflow
 
@@ -137,8 +151,9 @@ same major version. If there is one, it:
 4. commits the change to `main`, tags it, builds the image and the release
    notes, and publishes the release.
 
-GitHub starts no workflow for a push made with the workflow token, so
-`release.yml` does not build the same tag again.
+The workflow pushes the commit and the tag in one atomic push: either both
+reach GitHub, or neither does. GitHub starts no workflow for a push made with
+the workflow token, so `release.yml` does not build the same tag again.
 
 A maintainer starts the workflow by hand. It ran each day until 2026-12-11;
 the schedule stays off until the workflow opens a pull request for a person to
@@ -151,7 +166,8 @@ configuration.
 
 To try the workflow without a release, start it by hand. Its input `dry_run`
 is `true` by default: the workflow finds, tests and builds the update, and
-does not push or publish it.
+does not push or publish it. The workflow runs only from `main`. Started from
+another branch, it skips its job, also for a dry run.
 
 ## Release notes
 
