@@ -22,6 +22,8 @@ concurrency:
 
 jobs:
   update:
+    # A run from another branch would push that branch to main.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     permissions:
@@ -85,5 +87,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git push origin HEAD:main "$TAG"
+          git push --atomic origin HEAD:main "$TAG"
           scripts/publish.sh "$TAG" out
