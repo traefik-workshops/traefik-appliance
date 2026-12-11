@@ -168,6 +168,10 @@ journal show one line with the key and the rule, never the value:
 appliance: invalid parameters: config.git.auth.token: needs an https:// URL
 ```
 
+The apply step then writes
+`appliance-apply: there are no valid parameters, so there is nothing to apply`
+about once a minute.
+
 `/var/lib/appliance/params.error` holds the key and the rule.
 `appliance-params.service` still ends without an error, so
 `systemctl --failed` lists nothing.

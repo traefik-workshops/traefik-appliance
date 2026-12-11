@@ -11,7 +11,7 @@ The appliance runs these systemd units:
 | `git-sync` | Fetches the configuration repository, once per `config.git.period`. It runs as the user `appliance-git` and retries without a limit. |
 | `appliance-apply.path`, `appliance-apply.timer`, `appliance-apply` | Check and apply the newest commit after each sync. The timer runs the step again 60 seconds after each run, which retries a failed run. |
 | `appliance-apply-boot` | Starts Traefik from the live revision at boot. |
-| `traefik` | Traefik Proxy, or Traefik Hub when `/var/lib/appliance/edition` says `hub`. |
+| `traefik` | Traefik Proxy, or Traefik Hub when the parameters have a Hub token. `appliance-params` selects the binary in the drop-in `/run/systemd/system/traefik.service.d/50-appliance.conf`. |
 | `appliance-gate` | Opens and closes the [readiness gate](configuration.md#the-readiness-gate). |
 | `nftables` | The firewall, with the table `inet appliance`. |
 
@@ -37,26 +37,31 @@ enrollment of the VMs.
 ## Troubleshooting
 
 Start with the serial console of the VM. At each boot, the appliance writes
-its identity and the result of the parameter step there:
+its identity and the result of the parameter step there. The apply step and
+the gate write their lines there too, so the order of the lines can change:
 
 ```text
 appliance: identity ssh-ed25519 AAAA... appliance
 appliance: parameters applied
+appliance-gate: closed
+appliance-apply: applied <commit>
+appliance-gate: open
 ```
 
-With invalid parameters, the second line is
+With invalid parameters, the parameter line is
 `appliance: invalid parameters: <key>: <rule>`. Fix the cloud-init document
 and deploy a new VM: see [Validation](parameters.md#validation).
 `parameters applied` can show twice, because the parameter step runs once
 before the network starts and once after cloud-init.
 
-With no error on the console, log in over SSH and look at the journal:
+The console does not show the lines of `git-sync` and `traefik`. To read
+them, log in over SSH and look at the journal:
 
 ```sh
 journalctl -b -u git-sync -u appliance-apply -u appliance-apply-boot -u traefik -u appliance-gate
 ```
 
-The apply step writes one line per commit:
+The apply step writes one line per commit, in the journal and on the console:
 
 ```text
 appliance-apply: applied <commit>
@@ -93,6 +98,9 @@ change.
 | A commit is in `X-Appliance-Config-Refused`. | The reason is in the journal and in `refused_reason`. | Fix the files and push a new commit. A VM that serves a revision does not try the same commit again. |
 | A commit stays in `X-Appliance-Config-Pending`. | The static file changed. | Replace the VMs, or push a commit that restores the static file. |
 | `could not process <commit>: ...; the next run tries again` | A local error, for example a full disk. | Free the disk. The timer retries the same commit. |
+| `git/current is not a worktree of git-sync, so it is not read` | Something other than git-sync changed the link `/var/lib/appliance/git/current`. | Replace the VM. The apply step does not read the link until then. |
+| `state.json does not decode, so the state starts from the live revision` | A power loss cut `state.json`. | No action needed. The VM keeps the live revision and checks the newest commit again. The old pending and refused commits are not in the state any more. |
+| `refused <commit>: static/traefik.yaml: the file is nested too deeply` | The static file has too many nested levels. | Remove the deep nesting from the static file, then push a new commit. |
 | The VM serves, but a router does not answer. | Traefik skipped the router, or the backend is down. | Read the `traefik` lines: Traefik logs the router errors there. |
 
 ## Roll back
