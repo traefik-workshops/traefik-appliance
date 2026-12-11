@@ -1,0 +1,10 @@
+entryPoints:
+  websecure:
+    address: ":443"
+    http:
+      tls: {}
+
+log:
+  level: INFO
+
+accessLog: {}

@@ -1,0 +1,24 @@
+#cloud-config
+# Git over SSH. ssh_key needs an SSH URL and known_hosts.
+# This document holds a secret. Do not commit it with a real key.
+hostname: edge-1
+
+users:
+  - name: ops
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA... ops@example.org
+
+traefik_appliance:
+  version: 1
+  config:
+    source: git
+    git:
+      url: git@git.example.org:edge/traefik-configs.git
+      ref: main
+      auth:
+        ssh_key: |
+          -----BEGIN OPENSSH PRIVATE KEY-----
+          <a read-only deploy key>
+          -----END OPENSSH PRIVATE KEY-----
+        known_hosts: "git.example.org ssh-ed25519 AAAA..."

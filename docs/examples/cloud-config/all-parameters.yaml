@@ -1,0 +1,51 @@
+#cloud-config
+# Each parameter of the appliance in one document. See docs/parameters.md.
+# This document holds secrets. Do not commit it with real values.
+hostname: edge-1
+
+users:
+  - name: ops
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA... ops@example.org
+  - name: viewer
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA... viewer@example.org
+
+traefik_appliance:
+  version: 1
+  network:
+    address: 192.0.2.10/25
+    gateway: 192.0.2.1
+    dns: [192.0.2.2]
+    search: [example.org]
+    routes:
+      - { to: 192.0.2.128/25, via: 192.0.2.126 }
+  ntp: [ntp.example.org]
+  ca_bundle: |
+    -----BEGIN CERTIFICATE-----
+    <the certificate of your private CA>
+    -----END CERTIFICATE-----
+  proxy:
+    url: http://proxy.example.org:3128
+    no_proxy: [192.0.2.0/24, .internal.example.org]
+  config:
+    source: git
+    git:
+      url: https://git.example.org/edge/traefik-configs.git
+      ref: main
+      path: sites/edge
+      period: 60s
+      auth:
+        token: "<read-only Git token>"
+      sops:
+        age_key: "AGE-SECRET-KEY-1..."
+  traefik:
+    hub_token: "<Traefik Hub token>"
+    shutdown_timeout: 30s
+  otlp:
+    endpoint: https://otel.example.org:4318
+    headers:
+      Authorization: "Bearer <OTLP token>"
+    resource_attributes:
+      deployment.environment: prod

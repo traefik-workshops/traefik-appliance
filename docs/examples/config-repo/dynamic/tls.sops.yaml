@@ -1,0 +1,16 @@
+# This file is shown before the encryption. Encrypt it before you commit it:
+#   sops --encrypt --in-place dynamic/tls.sops.yaml
+# At each sync, the appliance decrypts it into dynamic/tls.yaml.
+tls:
+  certificates:
+    - certFile: |
+        -----BEGIN CERTIFICATE-----
+        <the certificate of app.example.org>
+        -----END CERTIFICATE-----
+        -----BEGIN CERTIFICATE-----
+        <the intermediate CA certificate>
+        -----END CERTIFICATE-----
+      keyFile: |
+        -----BEGIN PRIVATE KEY-----
+        <the private key of app.example.org>
+        -----END PRIVATE KEY-----

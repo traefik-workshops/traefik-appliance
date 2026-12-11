@@ -1,0 +1,22 @@
+#cloud-config
+# The age key that decrypts the SOPS files of the configuration repository.
+# See docs/certificates.md. A new age key needs new VMs.
+# This document holds a secret. Do not commit it with a real key.
+hostname: edge-1
+
+users:
+  - name: ops
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA... ops@example.org
+
+traefik_appliance:
+  version: 1
+  config:
+    source: git
+    git:
+      url: https://git.example.org/edge/traefik-configs.git
+      auth:
+        token: "<read-only Git token>"
+      sops:
+        age_key: "AGE-SECRET-KEY-1..."

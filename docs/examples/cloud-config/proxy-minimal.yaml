@@ -1,0 +1,18 @@
+#cloud-config
+# Traefik Proxy with the configuration from a public Git repository.
+# Remove hostname when the OpenTofu module creates the VMs: the module gives
+# each VM its VM name as host name.
+hostname: edge-1
+
+users:
+  - name: ops
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA... ops@example.org
+
+traefik_appliance:
+  version: 1
+  config:
+    source: git
+    git:
+      url: https://git.example.org/edge/traefik-configs.git

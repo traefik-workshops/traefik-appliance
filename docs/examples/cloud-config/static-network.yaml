@@ -1,0 +1,25 @@
+#cloud-config
+# A static IPv4 address, DNS, one more route and NTP servers.
+# Without network.address, the VM uses DHCP.
+hostname: edge-1
+
+users:
+  - name: ops
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA... ops@example.org
+
+traefik_appliance:
+  version: 1
+  network:
+    address: 192.0.2.10/25
+    gateway: 192.0.2.1
+    dns: [192.0.2.2, 192.0.2.3]
+    search: [example.org]
+    routes:
+      - { to: 192.0.2.128/25, via: 192.0.2.126 }
+  ntp: [ntp.example.org]
+  config:
+    source: git
+    git:
+      url: https://git.example.org/edge/traefik-configs.git

@@ -1,0 +1,13 @@
+http:
+  routers:
+    app:
+      rule: Host(`app.example.org`)
+      entryPoints: [websecure]
+      middlewares: [appliance@file]
+      service: app
+  services:
+    app:
+      loadBalancer:
+        servers:
+          - url: http://192.0.2.20:8080
+          - url: http://192.0.2.21:8080

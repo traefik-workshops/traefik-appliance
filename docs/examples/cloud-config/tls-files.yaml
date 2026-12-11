@@ -1,0 +1,30 @@
+#cloud-config
+# A certificate and its key in /var/lib/appliance/secrets/.
+# Traefik reads them as /etc/traefik/secrets/<name>. A new certificate needs new VMs.
+# This document holds a secret. Do not commit it with a real key.
+hostname: edge-1
+
+users:
+  - name: ops
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA... ops@example.org
+
+write_files:
+  - path: /var/lib/appliance/secrets/app.crt
+    content: |
+      -----BEGIN CERTIFICATE-----
+      <the certificate of app.example.org, then the intermediate CA certificates>
+      -----END CERTIFICATE-----
+  - path: /var/lib/appliance/secrets/app.key
+    content: |
+      -----BEGIN PRIVATE KEY-----
+      <the private key of app.example.org>
+      -----END PRIVATE KEY-----
+
+traefik_appliance:
+  version: 1
+  config:
+    source: git
+    git:
+      url: https://git.example.org/edge/traefik-configs.git
