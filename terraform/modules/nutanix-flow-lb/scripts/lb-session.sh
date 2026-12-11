@@ -8,91 +8,20 @@
 #   lb-session.sh delete   delete the session named LB_NAME if its spec is still
 #                          LB_SPEC (a replacement can have made a new one)
 #
-# Environment: LB_NAME, LB_SPEC, LB_POLL (3), LB_BACKOFF (5),
-# NUTANIX_ENDPOINT, NUTANIX_PORT (9440), NUTANIX_USERNAME, NUTANIX_PASSWORD,
-# NUTANIX_INSECURE (false).
+# Environment: LB_NAME, LB_SPEC, and the variables of pc-api.sh in the module
+# nutanix-appliance.
 # Exit: 0 done; 1 the task failed, or a session of another set has the name;
 # 2 a missing variable or an API error.
 set -uo pipefail
 
-LIST=/api/networking/v4.4/config/load-balancer-sessions
-TASKS=/api/prism/v4.0/config/tasks
-POLL="${LB_POLL:-3}" BACKOFF="${LB_BACKOFF:-5}"
-HDR="$(mktemp)"
-trap 'rm -f "$HDR"' EXIT
-
 log() { printf 'lb-session: %s\n' "$*" >&2; }
 
-for v in LB_NAME LB_SPEC NUTANIX_ENDPOINT NUTANIX_USERNAME NUTANIX_PASSWORD; do
-  if [ -z "${!v:-}" ]; then
-    log "$v is not set"
-    exit 2
-  fi
-done
-BASE="https://${NUTANIX_ENDPOINT}:${NUTANIX_PORT:-9440}"
-CURL_OPTS=(-sS -m 30 -H "Accept: application/json")
-case "${NUTANIX_INSECURE:-false}" in true | True | TRUE | 1) CURL_OPTS+=(-k) ;; esac
+HERE="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source-path=SCRIPTDIR source=../../nutanix-appliance/scripts/pc-api.sh
+. "$HERE/../../nutanix-appliance/scripts/pc-api.sh"
+require LB_NAME LB_SPEC NUTANIX_ENDPOINT NUTANIX_USERNAME NUTANIX_PASSWORD
 
-# curl reads \ and " inside the quotes of a config file line.
-curl_user() {
-  local u="${NUTANIX_USERNAME//\\/\\\\}" p="${NUTANIX_PASSWORD//\\/\\\\}"
-  u="${u//\"/\\\"}" p="${p//\"/\\\"}"
-  printf 'user = "%s:%s"\n' "$u" "$p"
-}
-
-# api METHOD PATH [BODY] [ETAG]: prints the body of a 2xx answer; the headers go
-# to $HDR. Retries 429, 5xx and network errors; any other code returns 2.
-api() {
-  local method="$1" path="$2" body="${3:-}" etag="${4:-}" answer code tries=0
-  local args=("${CURL_OPTS[@]}" -X "$method" -D "$HDR" -w '\n%{http_code}')
-  # Prism Central refuses a write without a request ID (NETWORKING-10007).
-  [ "$method" != GET ] && args+=(-H "NTNX-Request-Id: $(uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid)")
-  [ -n "$etag" ] && args+=(-H "If-Match: $etag")
-  [ -n "$body" ] && args+=(-H "Content-Type: application/json" --data "$body")
-  while :; do
-    # The credentials go through a config file, not the command line.
-    answer="$(curl "${args[@]}" --config <(curl_user) "${BASE}${path}" 2>/dev/null)" || answer=$'\n000'
-    code="${answer##*$'\n'}"
-    case "$code" in
-      2??)
-        printf '%s' "${answer%$'\n'*}"
-        return 0
-        ;;
-      429 | 5?? | 000)
-        tries=$((tries + 1))
-        if [ "$tries" -ge 5 ]; then
-          log "$method $path: $code after $tries tries"
-          return 2
-        fi
-        sleep $((tries * BACKOFF))
-        ;;
-      *)
-        log "$method $path: $code $(printf '%s' "${answer%$'\n'*}" | head -c 500)"
-        return 2
-        ;;
-    esac
-  done
-}
-
-find_session() { api GET "${LIST}?\$filter=name%20eq%20%27${LB_NAME}%27" | jq -c '.data[0] // empty'; }
-
-wait_task() {
-  local task="$1" answer status
-  for _ in $(seq 1 120); do
-    answer="$(api GET "${TASKS}/${task}")" || return 2
-    status="$(jq -r '.data.status // empty' <<<"$answer")"
-    case "$status" in
-      SUCCEEDED) return 0 ;;
-      FAILED | CANCELED)
-        log "task $task $status: $(jq -c '[.data.errorMessages[]?.message]' <<<"$answer")"
-        return 1
-        ;;
-    esac
-    sleep "$POLL"
-  done
-  log "task $task did not finish"
-  return 1
-}
+find_session() { api GET "${SESSIONS}?\$filter=name%20eq%20%27${LB_NAME}%27" | jq -c '.data[0] // empty'; }
 
 # The fields of a session that must be equal to the fields of LB_SPEC. The API
 # can give the ports and the targets in another order.
@@ -106,10 +35,9 @@ identity() {
 
 # delete_session ID: deletes one session and waits for its task.
 delete_session() {
-  local id="$1" etag answer task
-  api GET "${LIST}/${id}" >/dev/null || return 2
-  etag="$(awk -F': ' 'tolower($1)=="etag"{print $2}' "$HDR" | tr -d '\r')"
-  answer="$(api DELETE "${LIST}/${id}" "" "$etag")" || return 2
+  local id="$1" answer task
+  api GET "${SESSIONS}/${id}" >/dev/null || return 2
+  answer="$(api DELETE "${SESSIONS}/${id}" "" "$(etag)")" || return 2
   task="$(jq -r '.data.extId // empty' <<<"$answer")"
   [ -n "$task" ] || { log "no task in the answer: $(head -c 300 <<<"$answer")"; return 2; }
   wait_task "$task"
@@ -133,7 +61,7 @@ create() {
     delete_session "$(jq -r '.extId' <<<"$existing")" || return $?
   fi
   log "create $LB_NAME"
-  answer="$(api POST "$LIST" "$LB_SPEC")" || return 2
+  answer="$(api POST "$SESSIONS" "$LB_SPEC")" || return 2
   task="$(jq -r '.data.extId // empty' <<<"$answer")"
   [ -n "$task" ] || { log "no task in the answer: $(head -c 300 <<<"$answer")"; return 2; }
   wait_task "$task" || return $?

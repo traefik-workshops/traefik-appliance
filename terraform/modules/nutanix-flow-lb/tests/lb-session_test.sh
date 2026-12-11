@@ -49,7 +49,7 @@ FAKE
   chmod +x "$FAKE_DIR/bin/curl"
   export PATH="$FAKE_DIR/bin:$PATH"
   export NUTANIX_ENDPOINT=pc.test NUTANIX_USERNAME=runner NUTANIX_PASSWORD=s3cret NUTANIX_INSECURE=true
-  export LB_NAME=edge-test LB_SPEC="$SPEC" LB_POLL=0 LB_BACKOFF=0
+  export LB_NAME=edge-test LB_SPEC="$SPEC" LB_TASK_POLL=0 LB_BACKOFF=0
 }
 
 calls() { jq -c "select($1)" "$FAKE_DIR/calls.jsonl" 2>/dev/null; }

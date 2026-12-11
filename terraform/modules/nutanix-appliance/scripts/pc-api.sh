@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The calls to the Prism Central v4 API that lb-wait.sh and drain.sh share.
+# The calls to the Prism Central v4 API that lb-wait.sh, drain.sh and the
+# lb-session.sh of the module nutanix-flow-lb share.
 # Source it after the check of the NUTANIX_* variables.
 #
 # Environment: NUTANIX_ENDPOINT, NUTANIX_PORT (9440), NUTANIX_USERNAME,
