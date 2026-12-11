@@ -29,13 +29,23 @@ class SopsError(Exception):
         self.reason = reason
 
 
+def _suffix(name: str) -> str | None:
+    """Read the suffix without case, as Traefik reads the extension.
+
+    The name .sops.yaml alone is the configuration file of sops.
+    """
+    for suffix in SUFFIXES:
+        if len(name) > len(suffix) and name[-len(suffix) :].lower() == suffix:
+            return suffix
+    return None
+
+
 def is_sops_name(name: str) -> bool:
-    """Read the name without case, as Traefik reads the extension."""
-    return name.lower().endswith(SUFFIXES)
+    return _suffix(name) is not None
 
 
 def plain_name(name: str) -> str:
-    cut = name.lower().rindex(MARKER + ".")
+    cut = len(name) - len(_suffix(name))
     return name[:cut] + name[cut + len(MARKER) :]
 
 

@@ -13,6 +13,7 @@ STATIC_FILE = "static/traefik.yaml"
 STATIC_DIR = "static"
 DYNAMIC_DIR = "dynamic"
 PLAIN_MODE = 0o640
+TMP_PREFIX = ".tmp-"
 # Traefik reads the dynamic files in byte order of their names, and keeps the
 # first definition of a name (notes/2026-12-11-dynamic-file-order.md).
 APPLIANCE_DIR_NAME = "!appliance"
@@ -137,6 +138,14 @@ def _check_dynamic_names(data, rel: str) -> None:
                             raise Refused(f"{rel}: the name {name} is reserved for the appliance")
 
 
+def _check_not_encrypted(data, rel: str) -> None:
+    """Traefik must not get a SOPS file that the appliance did not decrypt, for example through a link."""
+    metadata = data.get("sops") if isinstance(data, dict) else None
+    if isinstance(metadata, dict) and "mac" in metadata:
+        reason = "the file is encrypted with SOPS, but its name does not end in .sops.yaml or .sops.yml"
+        raise Refused(f"{rel}: {reason}")
+
+
 def _dynamic_files(dynamic: Path) -> list[Path]:
     """Give the files that Traefik reads. Traefik goes into each directory, but not into a symbolic link."""
     found = []
@@ -171,7 +180,9 @@ def check_snapshot(src: Path) -> None:
         rel = str(path.relative_to(src))
         text = path.read_text(errors="replace")
         if "{{" not in text:
-            _check_dynamic_names(decode(path, rel), rel)
+            data = decode(path, rel)
+            _check_not_encrypted(data, rel)
+            _check_dynamic_names(data, rel)
         elif TEMPLATE_RESERVED.search(text):
             raise Refused(f"{rel}: the template uses a name that is reserved for the appliance")
 
@@ -241,7 +252,7 @@ def make_snapshot(worktree: Path, subpath: str, rev: str, paths: Paths) -> Path:
     if not src.is_dir() or not _inside(str(src.resolve()), str(worktree.resolve())):
         raise Refused(f"{subpath or '.'}: the path is not in the repository")
     paths.snapshots.mkdir(parents=True, exist_ok=True)
-    tmp = paths.snapshots / f".tmp-{rev}"
+    tmp = paths.snapshots / f"{TMP_PREFIX}{rev}"
     shutil.rmtree(tmp, ignore_errors=True)
     try:
         shutil.copytree(src, tmp, symlinks=True, ignore=shutil.ignore_patterns(".git"))

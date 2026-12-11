@@ -374,3 +374,31 @@ def test_snapshot_decrypts_no_file_outside_the_dynamic_and_static_directories(wo
     write(worktree, "site/certs/tls.sops.yaml", "sops: {}\n")
     snap = make_snapshot(worktree, "site", "rev1", paths)
     assert (snap / "certs/tls.sops.yaml").read_text() == "sops: {}\n"
+
+
+ENCRYPTED = "tls:\n  options: ENC[AES256_GCM,data:x,type:str]\nsops:\n  mac: ENC[AES256_GCM,data:x,type:str]\n"
+
+
+@pytest.mark.parametrize("rel", ["dynamic/tls.enc.yaml", "dynamic/more/tls.yml"])
+def test_snapshot_refuses_an_encrypted_file_without_a_sops_name(worktree, paths, rel):
+    give_key(paths)
+    write(worktree, "site/" + rel, ENCRYPTED)
+    reason = refusal(make_snapshot, worktree, "site", "rev1", paths)
+    assert reason == f"{rel}: the file is encrypted with SOPS, but its name does not end in .sops.yaml or .sops.yml"
+
+
+def test_snapshot_refuses_a_link_to_an_encrypted_file(worktree, paths):
+    # The link check accepts a target in the configuration, and a SOPS file outside dynamic/ stays encrypted.
+    give_key(paths)
+    write(worktree, "site/enc/tls.sops.yaml", ENCRYPTED)
+    os.symlink("../enc/tls.sops.yaml", worktree / "site/dynamic/tls.yaml")
+    reason = refusal(make_snapshot, worktree, "site", "rev1", paths)
+    assert reason.startswith("dynamic/tls.yaml: the file is encrypted with SOPS")
+
+
+@pytest.mark.parametrize("rel", ["static/.sops.yaml", "dynamic/.sops.yaml", "dynamic/more/.sops.yml"])
+def test_snapshot_keeps_the_configuration_file_of_sops(worktree, paths, rel):
+    rules = "creation_rules:\n  - age: age1qqqq\n"
+    write(worktree, "site/" + rel, rules)
+    snap = make_snapshot(worktree, "site", "rev1", paths)
+    assert (snap / rel).read_text() == rules

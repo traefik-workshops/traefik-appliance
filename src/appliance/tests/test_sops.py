@@ -23,7 +23,10 @@ def same_yaml(data: bytes, text: str) -> bool:
         ("a.b.sops.yaml", "a.b.yaml"),
         ("a.sops.sops.yaml", "a.sops.yaml"),
         ("TLS.SOPS.YAML", "TLS.YAML"),
-        (".sops.yaml", ".yaml"),
+        ("x.sops.yaml", "x.yaml"),
+        # A lower-case \u0130 has two characters, so the cut must not use the lower-case name.
+        ("\u0130\u0130.sops.yaml", "\u0130\u0130.yaml"),
+        ("\u0130.SOPS.yml", "\u0130.yml"),
     ],
 )
 def test_sops_names(name, plain):
@@ -33,7 +36,12 @@ def test_sops_names(name, plain):
 
 
 @pytest.mark.parametrize(
-    "name", ["tls.yaml", "sops.yaml", "tls-sops.yaml", "tls.sops.toml", "tls.sops.json", "tls.sops.yaml.bak", "tls.sops"]
+    "name",
+    [
+        "tls.yaml", "sops.yaml", "tls-sops.yaml", "tls.sops.toml", "tls.sops.json", "tls.sops.yaml.bak", "tls.sops",
+        # The configuration file of sops.
+        ".sops.yaml", ".sops.yml", ".SOPS.YAML",
+    ],
 )
 def test_other_names_are_not_sops_names(name):
     assert not S.is_sops_name(name)

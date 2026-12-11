@@ -16,6 +16,7 @@ from appliance.static_keys import HUB_WITHOUT_TOKEN, TOP_LEVEL
 STATIC = "entryPoints:\n  web:\n    address: ':80'\n"
 STATIC_2 = STATIC + "api:\n  dashboard: true\n"
 DYNAMIC = "http:\n  routers:\n    app:\n      rule: PathPrefix(`/`)\n      service: noop@internal\n"
+TLS = "tls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
 
 
 class FakeHost:
@@ -401,6 +402,16 @@ def test_retention_keeps_last_good(paths):
     assert kept == ["rev1", "rev4", "rev5", "rev6", "rev7", "rev8"]
 
 
+def test_retention_removes_an_unfinished_snapshot(paths):
+    # A run that stops while it makes a snapshot cannot remove it, and it can hold plaintext.
+    commit(paths, "rev1")
+    unfinished = paths.snapshots / ".tmp-rev0" / "dynamic"
+    unfinished.mkdir(parents=True)
+    (unfinished / "tls.yaml").write_text(TLS)
+    A.run(paths, FakeHost(paths))
+    assert sorted(p.name for p in paths.snapshots.iterdir()) == ["rev1"]
+
+
 def test_secret_modes_fixed(paths):
     paths.secrets.mkdir(mode=0o777)
     os.chmod(paths.secrets, 0o777)
@@ -475,8 +486,6 @@ def test_error_while_processing_keeps_the_revision_for_the_next_run(paths, monke
     assert A.run(paths, host) == 0
     assert host.revision() == "rev2"
 
-
-TLS = "tls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
 
 
 def test_sops_revision_is_applied_and_serves_again_after_a_reboot(paths, age_key):

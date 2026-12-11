@@ -17,7 +17,7 @@ from appliance.merge import appliance_dynamic, is_static_change, merge_static
 from appliance.params import Settings
 from appliance.paths import TRAEFIK_USER, Paths
 from appliance.probe import probe_revision
-from appliance.snapshot import APPLIANCE_DIR, STATIC_FILE, Refused, decode, make_snapshot
+from appliance.snapshot import APPLIANCE_DIR, STATIC_FILE, TMP_PREFIX, Refused, decode, make_snapshot
 from appliance.state import State
 
 HOT_TIMEOUT_S = 15
@@ -255,6 +255,9 @@ def _fix_secret_modes(paths: Paths) -> None:
 def _retain(paths: Paths, state: State) -> None:
     if not paths.snapshots.is_dir():
         return
+    # A run that stopped while it made a snapshot left it, maybe with decrypted files.
+    for unfinished in paths.snapshots.glob(f"{TMP_PREFIX}*"):
+        shutil.rmtree(unfinished)
     snaps = [p for p in paths.snapshots.iterdir() if p.is_dir() and not p.name.startswith(".")]
     snaps.sort(key=lambda p: p.stat().st_mtime_ns, reverse=True)
     keep = {state.last_good, _rev_of(paths.live)} | {p.name for p in snaps[:KEEP_SNAPSHOTS]}

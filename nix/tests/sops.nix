@@ -104,8 +104,10 @@ pkgs.testers.runNixOSTest (
           client.succeed(sops_certificate())
           reason = "dynamic/tls.sops.yaml: the age key of the appliance cannot decrypt the file"
           assert appliance.succeed("jq -r .refused_reason /var/lib/appliance/state.json").strip() == reason
-          appliance.succeed("journalctl -b --no-pager > /tmp/journal.txt")
-          appliance.succeed(f"grep -F 'appliance-apply: refused {rev3}: {reason}' /tmp/journal.txt")
+          refused_line = f"appliance-apply: refused {rev3}: {reason}"
+          appliance.wait_until_succeeds(
+              f"journalctl -b --no-pager > /tmp/journal.txt && grep -F '{refused_line}' /tmp/journal.txt", timeout=30
+          )
 
       with subtest("sops-reboot"):
           reboot(appliance)
