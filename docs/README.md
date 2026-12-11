@@ -22,7 +22,7 @@ in the README. It creates one VM by hand in Prism Central.
 
 - [Parameters](parameters.md): the cloud-init document, its validation, and
   where the secrets end up.
-- [The configuration repository](configuration.md): the Git layout, what
+- [Configuration repository](configuration.md): the Git layout, what
   happens to each commit, the response headers and the readiness gate.
 - [Certificates](certificates.md): the ways to give Traefik your TLS
   certificates.

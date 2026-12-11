@@ -1,4 +1,4 @@
-# The configuration repository
+# Configuration repository
 
 The Traefik configuration of the appliance is a Git repository: one static
 file and a directory of dynamic files. Each VM fetches the repository on its

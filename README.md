@@ -111,7 +111,7 @@ Read it on the
 or in [`docs/`](docs/README.md):
 
 - 🎛️ [Parameters](docs/parameters.md): the cloud-init document.
-- 🗂️ [The configuration repository](docs/configuration.md): the Git layout,
+- 🗂️ [Configuration repository](docs/configuration.md): the Git layout,
   and what happens to each commit.
 - 🔐 [Certificates](docs/certificates.md): how to give Traefik your TLS
   certificates.
