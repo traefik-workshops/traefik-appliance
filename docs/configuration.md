@@ -64,13 +64,17 @@ VM keeps the last good revision and reports the commit in
 
 On a new VM, the appliance starts Traefik with the first commit and gives it
 60 seconds to load it. Without a good revision, Traefik stays stopped and the
-gate stays closed.
+gate stays closed, and the VM tries the newest commit again at each run of the
+apply step.
 
 ### Retries, new VMs and timing
 
 - A VM that serves a revision never retries a refused commit. To try again,
-  push a new commit, even an empty one (`git commit --allow-empty`). A VM
-  with no good revision tries the current commit again at each boot.
+  push a new commit, even an empty one (`git commit --allow-empty`).
+- A VM with no good revision tries the newest commit again at each run of the
+  apply step, about once a minute. Each try that fails writes a `refused`
+  line again. A commit that Traefik did not load in time can therefore go
+  live on a later try.
 - `X-Appliance-Config-Refused` keeps the last refused commit after later good
   commits and after a reboot. A monitor should alert when the value changes,
   not when it is present.

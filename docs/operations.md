@@ -88,9 +88,9 @@ change.
 
 | What you see | Cause | What to do |
 | --- | --- | --- |
-| The gate stays closed on a new VM, and `traefik` is not running. | No good revision yet: Git is unreachable, the credential is wrong, or the first commit was refused. | Read the `git-sync` and `appliance-apply` lines. The VM applies the first good commit as soon as git-sync gets it. |
+| The gate stays closed on a new VM, and `traefik` is not running. | No good revision yet: Git is unreachable, the credential is wrong, or the first commit was refused. | Read the `git-sync` and `appliance-apply` lines. The VM applies the first good commit as soon as git-sync gets it, and it tries a refused commit again about once a minute. |
 | `git-sync` logs errors on a VM that serves. | Git is unreachable. | No action needed. The VM keeps its revision, also after a reboot, and catches up when Git is back. |
-| A commit is in `X-Appliance-Config-Refused`. | The reason is in the journal and in `refused_reason`. | Fix the files and push a new commit. A VM that serves a revision does not retry the same commit. |
+| A commit is in `X-Appliance-Config-Refused`. | The reason is in the journal and in `refused_reason`. | Fix the files and push a new commit. A VM that serves a revision does not try the same commit again. |
 | A commit stays in `X-Appliance-Config-Pending`. | The static file changed. | Replace the VMs, or push a commit that restores the static file. |
 | `could not process <commit>: ...; the next run tries again` | A local error, for example a full disk. | Free the disk. The timer retries the same commit. |
 | The VM serves, but a router does not answer. | Traefik skipped the router, or the backend is down. | Read the `traefik` lines: Traefik logs the router errors there. |
