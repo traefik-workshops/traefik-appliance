@@ -34,9 +34,9 @@ Then [`release.yml`](../.github/workflows/release.yml) does these steps:
 
 A tag with a `-`, such as `v0.1.0-alpha.3`, gives a pre-release.
 
-The release workflow does not run the VM tests. The
-[continuous integration](#continuous-integration) runs them for each push to a
-branch.
+The release workflow does not run the virtual machine (VM) tests. The
+[continuous integration](#continuous-integration) runs them for each push to
+a branch.
 
 ## Automatic updates
 

@@ -99,7 +99,7 @@ these response headers:
 
 | Header | Value |
 | --- | --- |
-| `X-Appliance-Node` | The host name of the VM. |
+| `X-Appliance-Node` | The host name of the virtual machine (VM). |
 | `X-Appliance-Version` | The appliance version. |
 | `X-Appliance-Config-Revision` | The commit that Traefik serves. |
 | `X-Appliance-Config-Pending` | A commit that waits for a new VM, if any. |

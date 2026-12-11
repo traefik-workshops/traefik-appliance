@@ -1,8 +1,8 @@
 # Certificates
 
-This page tells you how to give Traefik the TLS certificates of your sites.
-Use the first method in the table that you can use. Traefik Hub methods come
-first.
+This page tells you how to give Traefik the TLS certificates of your sites on
+each virtual machine (VM) of the appliance. Use the first method in the table
+that you can use. Traefik Hub methods come first.
 
 - With a Traefik Hub token: use method 1 when it is available. Until then, use
   method 2.
@@ -28,9 +28,10 @@ behind the load balancer.
 > `certificatesResolvers` today.
 
 Traefik Hub gets the certificates from a CA with the ACME protocol (Automatic
-Certificate Management Environment), and keeps them in HashiCorp Vault. All VMs of a set use the same Vault storage, so they share the
-certificates. Traefik Hub renews them automatically. No person handles a
-private key, and a renewal needs no commit and no new VM.
+Certificate Management Environment), and keeps them in HashiCorp Vault. All VMs
+of a set use the same Vault storage, so they share the certificates. Traefik
+Hub renews them automatically. No person handles a private key, and a renewal
+needs no commit and no new VM.
 
 It needs:
 
@@ -48,9 +49,8 @@ The Traefik Hub documentation tells the options of
 ## 2. SOPS in Git
 
 SOPS (Secrets OPerationS) encrypts the certificate files of the configuration
-repository with age.
-The VMs get the age key one time, from cloud-init. After that, a rotation is a
-commit.
+repository with age. The VMs get the age key one time, from cloud-init. After
+that, a rotation is a commit.
 
 How it works:
 
