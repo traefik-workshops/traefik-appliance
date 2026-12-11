@@ -1,4 +1,4 @@
-# .github/workflows/pre-commit.yml runs the same hooks for each push and pull request.
+# .github/workflows/pre-commit.yml runs the lint hooks for each push and pull request; ci.yml runs the tests.
 default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 
