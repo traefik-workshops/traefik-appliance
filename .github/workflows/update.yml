@@ -75,7 +75,7 @@ jobs:
 
       - name: Show the release notes
         if: steps.pins.outputs.changed == 'true'
-        run: cat out/RELEASE-NOTES.md >> "$GITHUB_STEP_SUMMARY"
+        run: tee -a "$GITHUB_STEP_SUMMARY" < out/RELEASE-NOTES.md
 
       # A push with the workflow token starts no other workflow, so the
       # release workflow does not build this tag a second time.
