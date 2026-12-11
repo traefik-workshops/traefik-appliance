@@ -1,10 +1,13 @@
 # Build the appliance image for a version tag that a person pushes, and
 # publish it as a release. The update workflow publishes its own tags.
+# A maintainer can also start this workflow by hand on a tag, for example
+# when the publish step failed.
 name: release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,8 +30,15 @@ jobs:
       - name: Check that the tag is the version
         run: |
           version=$(tr -d '\n' < VERSION)
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "The tag $GITHUB_REF_NAME is not v$version, the value in VERSION." >&2
+          if [ "$GITHUB_REF" != "refs/tags/v$version" ]; then
+            echo "The ref $GITHUB_REF is not the tag v$version, the value in VERSION." >&2
+            exit 1
+          fi
+
+      - name: Check that the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "The commit of $GITHUB_REF_NAME is not on main." >&2
             exit 1
           fi
 
