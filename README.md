@@ -1,52 +1,53 @@
 # Traefik appliance
 
-A virtual machine (VM) image that runs Traefik. You import the image, you give
-it a small cloud-init document, and it serves your sites with the Traefik
-configuration from your Git repository.
+A NixOS virtual machine image that runs Traefik Proxy, or Traefik Hub when you
+give it a Hub token. You set its parameters once, at first boot, with a
+cloud-init document. After that, the VM pulls its Traefik configuration from
+your Git repository and applies each new commit.
 
-> The appliance is an alpha. Nutanix AHV is the first platform.
+> Status: alpha. Nutanix AHV is the only platform that the project tests. The
+> image is an x86_64 qcow2 that boots with legacy BIOS.
 
-## 🧭 What it is
+## Why use it
 
-The appliance is a box with Traefik inside.
+- Each version is one build of NixOS, Traefik Proxy, Traefik Hub and git-sync
+  from pinned inputs. The VM has no Nix, no container runtime and no package
+  manager: to upgrade, you replace the VMs.
+- The Traefik configuration lives in your Git repository. A commit that changes
+  only dynamic configuration goes live with a reload: Traefik does not restart,
+  and open requests finish.
+- The appliance refuses a commit that does not parse, that breaks the
+  appliance rules, or that Traefik does not load in time (15 seconds for a
+  reload). The last good revision keeps serving.
+- A firewall rule, the gate, resets new connections until Traefik answers a
+  local probe. A load balancer with a TCP health check sees the VM as healthy
+  only once Traefik serves a revision.
+- With the `appliance@file` middleware, each response names the commit that
+  the VM serves, the commit that waits for a new VM, and the last refused one.
+- OpenTofu modules run a set of VMs behind a Nutanix Flow load balancer. A
+  rollout creates the new VMs first, then drains and deletes the old ones.
 
-- 📦 You get the box as a VM image. One version is one fixed set of software:
-  NixOS, Traefik Proxy, Traefik Hub and git-sync.
-- 🎛️ You give the box its parameters one time, at the first boot, with
-  cloud-init.
-- 🌿 The box reads the Traefik configuration from your Git repository, and
-  follows each new commit.
-- 🔑 With a Traefik Hub token, the box runs Traefik Hub. Without a token, it
-  runs Traefik Proxy.
-- ☁️ OpenTofu modules put a set of boxes on Nutanix AHV, behind a Flow load
-  balancer.
+## Quick start
 
-## 💡 Why
+This creates one VM by hand in Prism Central. For a set of VMs behind a load
+balancer, use the OpenTofu modules: see
+[Deploy on Nutanix AHV](docs/nutanix.md).
 
-- Nothing drifts. The build uses pinned inputs only, and the VM needs no
-  container registry and no package repository. To change the version or a
-  parameter, you replace the VM.
-- A commit that changes only the dynamic configuration goes live with no failed
-  requests and no restart.
-- A broken commit does not go live. The VM refuses a commit that fails its
-  checks or that Traefik does not load. The last good revision continues to
-  serve.
-- A firewall gate opens the entry points only while Traefik serves a complete
-  configuration. Thus a load balancer sends traffic only to a ready VM.
-
-## ⚡ Quick start
-
-These steps create one VM by hand on Nutanix AHV. For a set of VMs behind a load
-balancer, use OpenTofu: see [Deploy on Nutanix AHV](docs/nutanix.md).
-
-1. Download the qcow2 file of a
+1. Download the qcow2 file and `SHA256SUMS` of a
    [release](https://github.com/traefik-workshops/traefik-appliance/releases).
-   Compare its SHA-256 with the file `SHA256SUMS` of the release.
-2. Make a Git repository. Copy `static/traefik.yaml` and `dynamic/app.yaml`
-   from [the example repository](docs/examples/README.md#a-configuration-repository), and replace the
-   server addresses. Add your certificates later: see
-   [Certificates](docs/certificates.md).
-3. Write the cloud-init document. This is the smallest document:
+2. Check the download:
+
+   ```sh
+   sha256sum -c SHA256SUMS
+   ```
+
+3. Create a Git repository from `static/traefik.yaml` and `dynamic/app.yaml`
+   of the [example repository](docs/examples/README.md#a-configuration-repository),
+   with your backend addresses in `dynamic/app.yaml`. The certificates can
+   come later: see [Certificates](docs/certificates.md).
+4. Write the cloud-init document. This one has no Git credential, so the VM
+   must be able to clone the repository without one. For a token or an SSH
+   key, see [Parameters](docs/parameters.md).
 
    ```yaml
    #cloud-config
@@ -63,55 +64,58 @@ balancer, use OpenTofu: see [Deploy on Nutanix AHV](docs/nutanix.md).
          url: https://git.example.org/edge/traefik-configs.git
    ```
 
-4. Upload the image to Prism Central, and create a VM from it. The VM needs
-   2 vCPU, 2 GiB of memory, a disk of 20 GiB or more, and one network
-   interface. Set legacy BIOS boot. Add a serial port to see the console
-   messages.
-5. Put the cloud-init document in the guest customization of the VM.
-6. Start the VM. The appliance syncs the repository, starts Traefik, and opens
-   the gate when Traefik answers.
+5. Upload the image to Prism Central.
+6. Create a VM from the image with 2 vCPUs, 2 GiB of memory, a 20 GiB disk,
+   legacy BIOS boot, one NIC on a subnet with DHCP, and a serial port for the
+   console messages.
+7. Paste the cloud-init document into the guest customization of the VM.
+8. Power on the VM.
 
-The router of the example uses the middleware `appliance@file`. Thus each
-response tells you which commit the VM serves. Until you add your certificate,
-Traefik serves its default certificate, so this check uses `-k`:
+The VM checks its parameters, clones the repository, starts Traefik, and opens
+the gate when Traefik answers. The example router uses the `appliance@file`
+middleware, so each response carries the commit that the VM serves. Traefik
+uses its default certificate until you add yours, hence the `-k`:
 
 ```sh
 curl -skI --resolve app.example.org:443:<VM address> https://app.example.org/ \
   | grep -i '^x-appliance-config-revision'
 ```
 
-## 🔄 How it works
+If the VM does not answer, read its serial console, then
+[Troubleshooting](docs/operations.md#troubleshooting).
+
+## How it works
 
 ```text
-cloud-init document ──(first boot)──┐
-                                    ▼
-Git repository ───(each period)───▶ appliance VM
-                                    │ 1. checks the commit
-                                    │ 2. makes it live
-                                    │ 3. Traefik serves it
-                                    │ 4. the gate opens
-                                    ▼
-                                    load balancer ──▶ users
+cloud-init document ── parameters, at first boot ──┐
+                                                   ▼
+Git repository ─────── each new commit ────▶ appliance VM ────▶ backends
+                                                   ▲
+clients ────▶ load balancer ───────────────────────┘
+              (sends traffic once the gate is open)
 ```
 
-- A commit that changes only `dynamic/` goes live with a hot reload.
-- A commit that changes `static/` waits for a new VM.
-- A commit that fails the checks never goes live. The last good revision
-  continues to serve.
+Each VM fetches the repository every 60 seconds by default, and checks each
+new commit. A dynamic change goes live with a reload. A change of
+`static/traefik.yaml` waits for new VMs. A commit that fails a check is
+refused. [The configuration repository](docs/configuration.md) has the
+details, and [Operations](docs/operations.md#limits) lists the limits: no
+ACME, the file provider only, new VMs for each static or parameter change.
 
-[The configuration repository](docs/configuration.md) tells you each rule.
+## Documentation
 
-## 📚 Documentation
+Read it on the
+[documentation site](https://traefik-workshops.github.io/traefik-appliance/),
+or in [`docs/`](docs/README.md):
 
-Read it on the [documentation site](https://traefik-workshops.github.io/traefik-appliance/), or here in [`docs/`](docs/README.md).
-
-| | Page | Read it to |
-| --- | --- | --- |
-| 🎛️ | [Parameters](docs/parameters.md) | write the cloud-init document of the VMs. |
-| 🗂️ | [The configuration repository](docs/configuration.md) | write the Traefik configuration in Git, and know how a commit goes live. |
-| 🔐 | [Certificates](docs/certificates.md) | choose how to give Traefik your TLS certificates. |
-| 🚀 | [Deploy on Nutanix AHV](docs/nutanix.md) | deploy a set of VMs behind a Flow load balancer with OpenTofu. |
-| 📋 | [Examples](docs/examples/README.md) | copy a cloud-init document, a configuration repository or an OpenTofu snippet. |
-| 🛠️ | [Operations](docs/operations.md) | know how releases and updates occur, build and test the image, and know the limits. |
-
-[`docs/README.md`](docs/README.md) is the index of the documentation.
+- 🎛️ [Parameters](docs/parameters.md): the cloud-init document.
+- 🗂️ [The configuration repository](docs/configuration.md): the Git layout,
+  and what happens to each commit.
+- 🔐 [Certificates](docs/certificates.md): how to give Traefik your TLS
+  certificates.
+- 🚀 [Deploy on Nutanix AHV](docs/nutanix.md): a set of VMs behind a Flow load
+  balancer, with OpenTofu.
+- 📋 [Examples](docs/examples/README.md): cloud-init documents, a
+  configuration repository and OpenTofu snippets to copy.
+- 🛠️ [Operations](docs/operations.md): what runs on the VM, troubleshooting,
+  releases and limits.
