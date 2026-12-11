@@ -125,17 +125,24 @@ def _signal(host: Host) -> None:
         host.restart_traefik()
 
 
+def _merge(ctx: Context, author) -> tuple[dict, str]:
+    try:
+        merged = merge_static(author, ctx.settings, ctx.settings.edition)
+        return merged, yaml.safe_dump(merged)
+    except RecursionError:
+        raise Refused(f"{STATIC_FILE}: the file is nested too deeply") from None
+
+
 def _prepare(ctx: Context, state: State, rev: str, worktree: Path) -> dict:
     snap = make_snapshot(worktree, ctx.settings.path, rev, ctx.paths)
     try:
-        author = decode(snap / STATIC_FILE, STATIC_FILE)
-        merged = merge_static(author, ctx.settings, ctx.settings.edition)
+        merged, text = _merge(ctx, decode(snap / STATIC_FILE, STATIC_FILE))
     except Refused:
         if rev not in (_rev_of(ctx.paths.live), state.last_good):
             shutil.rmtree(snap)
         raise
     owner = ("root", TRAEFIK_USER)
-    write_file(snap / MERGED_FILE, yaml.safe_dump(merged), 0o640, owner, ctx.paths.real)
+    write_file(snap / MERGED_FILE, text, 0o640, owner, ctx.paths.real)
     return merged
 
 

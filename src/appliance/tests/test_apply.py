@@ -227,6 +227,25 @@ def test_refused_revision_sets_header_and_keeps_live(paths):
     assert state.processed == "rev2"
 
 
+@pytest.mark.parametrize(
+    "files",
+    [
+        {"dynamic/app.yaml": "x: !!int foo\n"},
+        # The decoder can build this static file, but the dump of the merged file needs more recursion.
+        {"static/traefik.yaml": STATIC + "global:\n  x: " + "[" * 400 + "]" * 400 + "\n"},
+    ],
+)
+def test_bad_tag_or_deep_nesting_is_refused_without_an_error(paths, files):
+    commit(paths, "rev1")
+    host = FakeHost(paths)
+    A.run(paths, host)
+    commit(paths, "rev2", files=files)
+    assert A.run(paths, host) == 0
+    state = State.load(paths)
+    assert (state.processed, state.refused_rev) == ("rev2", "rev2")
+    assert host.revision() == "rev1"
+
+
 def test_dynamic_directory_that_links_to_the_secrets_is_refused_without_a_write(paths):
     commit(paths, "rev1")
     host = FakeHost(paths)

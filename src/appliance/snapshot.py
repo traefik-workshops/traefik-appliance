@@ -47,7 +47,8 @@ def file_type(name: str) -> str:
 def decode(path: Path, rel: str):
     try:
         return DECODERS[file_type(path.name)](path.read_text())
-    except (yaml.YAMLError, tomllib.TOMLDecodeError, UnicodeDecodeError) as err:
+    # A bad value in a tag (!!int foo) or deep nesting gives an error that is not a YAMLError.
+    except Exception as err:
         mark = getattr(err, "problem_mark", None)
         where = f" (line {mark.line + 1})" if mark else ""
         raise Refused(f"{rel}: the file does not decode{where}") from None

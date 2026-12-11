@@ -71,7 +71,7 @@ def schema_path() -> Path:
 def load_user_data(text: str) -> dict:
     try:
         doc = yaml.safe_load(text)
-    except yaml.YAMLError:
+    except Exception:
         raise ParamsError("user-data", "is not valid YAML") from None
     if not isinstance(doc, dict) or "traefik_appliance" not in doc:
         raise ParamsError("traefik_appliance", "is required")

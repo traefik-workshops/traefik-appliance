@@ -217,6 +217,14 @@ def test_invalid_yaml_never_shows_content(root, capsys):
     assert SECRET not in out
 
 
+def test_yaml_value_that_does_not_decode_is_invalid(root, capsys):
+    code, paths = run_main(root, "#cloud-config\ntraefik_appliance:\n  version: !!int " + SECRET + "\n")
+    out = capsys.readouterr().out
+    assert code == 0
+    assert out == "appliance: invalid parameters: user-data: is not valid YAML\n"
+    assert paths.params_error.read_text() == "user-data: is not valid YAML\n"
+
+
 def test_invalid_params_render_nothing_else(root, capsys):
     code, paths = run_main(root, minimal(version=9))
     assert code == 0

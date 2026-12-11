@@ -150,6 +150,19 @@ def test_snapshot_refuses_bad_yaml(worktree):
     assert "dynamic/sub/bad.yml" in reason
 
 
+@pytest.mark.parametrize(
+    "name,text",
+    [
+        ("bad.yaml", "x: !!int foo\n"),
+        ("deep.yaml", "[" * 2000 + "]" * 2000 + "\n"),
+        ("deep.toml", "a = " + "[" * 2000 + "]" * 2000 + "\n"),
+    ],
+)
+def test_snapshot_refuses_a_file_that_the_decoder_cannot_build(worktree, name, text):
+    write(worktree, f"site/dynamic/{name}", text)
+    assert refusal(check_snapshot, worktree / "site") == f"dynamic/{name}: the file does not decode"
+
+
 def test_snapshot_refuses_bad_toml(worktree):
     write(worktree, "site/dynamic/bad.toml", "[http\n")
     assert "dynamic/bad.toml" in refusal(check_snapshot, worktree / "site")
