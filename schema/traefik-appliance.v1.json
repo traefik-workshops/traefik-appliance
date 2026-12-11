@@ -69,7 +69,7 @@
               "additionalProperties": false,
               "required": ["age_key"],
               "properties": {
-                "age_key": { "type": "string", "pattern": "^AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}\\n?$" }
+                "age_key": { "type": "string", "pattern": "^AGE-SECRET-KEY-(PQ-)?1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}\\n?$" }
               }
             }
           }

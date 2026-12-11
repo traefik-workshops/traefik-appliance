@@ -23,8 +23,9 @@ DURATION_FACTOR = {"ms": 0.001, "s": 1, "m": 60, "h": 3600}
 SSH_URL = re.compile(r"^(ssh://|[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:)")
 URL_FORMS = re.compile(r"^(https://|http://|git://|file://|ssh://|[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:)")
 GIT_USERNAME = "appliance"
-# The Bech32 form of an age X25519 identity. A YAML block scalar adds one newline.
-AGE_KEY = re.compile(r"AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}\n?")
+# The Bech32 form of an age identity: post-quantum (PQ-, the default of
+# age-keygen 1.4) or X25519. Each holds 32 bytes. A YAML block scalar adds one newline.
+AGE_KEY = re.compile(r"AGE-SECRET-KEY-(PQ-)?1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}\n?")
 
 
 class ParamsError(Exception):

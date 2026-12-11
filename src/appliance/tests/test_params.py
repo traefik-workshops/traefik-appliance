@@ -12,6 +12,7 @@ from appliance.paths import Paths
 SECRET = "s3cr3t-T0K3N"
 # The form of an age key, but not a key: the checksum is wrong.
 AGE_KEY = "AGE-SECRET-KEY-1" + "QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L" + "Q" * 26
+PQ_AGE_KEY = "AGE-SECRET-KEY-PQ-1" + "QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L" + "Q" * 26
 
 MINIMAL = {
     "version": 1,
@@ -383,10 +384,16 @@ def test_stored_only_renders_the_stored_params(root):
     assert "Address=10.0.0.10/24" in paths.network_file.read_text()
 
 
-def test_age_key_is_valid():
-    P.validate(with_git(sops={"age_key": AGE_KEY}))
+@pytest.mark.parametrize("key", [AGE_KEY, PQ_AGE_KEY], ids=["x25519", "post-quantum"])
+def test_age_key_is_valid(key):
+    P.validate(with_git(sops={"age_key": key}))
     # A YAML block scalar adds a newline.
-    P.validate(with_git(sops={"age_key": AGE_KEY + "\n"}))
+    P.validate(with_git(sops={"age_key": key + "\n"}))
+
+
+def test_a_key_of_age_keygen_is_valid(age_key):
+    # age-keygen 1.4 makes a post-quantum key, unless it gets an option.
+    P.validate(with_git(sops={"age_key": age_key.identity}))
 
 
 @pytest.mark.parametrize(
@@ -403,10 +410,12 @@ def test_age_key_is_valid():
         "# public key: age1qqqq\n" + AGE_KEY,
         AGE_KEY + "\n" + AGE_KEY,
         "age1" + "q" * 58,
+        PQ_AGE_KEY[:-1],
+        PQ_AGE_KEY.replace("-PQ-", "-PQ-PQ-"),
     ],
     ids=[
         "empty", "short", "long", "lower-case", "not-bech32", "leading-space", "trailing-space",
-        "two-newlines", "comment", "two-keys", "public-key",
+        "two-newlines", "comment", "two-keys", "public-key", "short-post-quantum", "unknown-type",
     ],
 )
 def test_age_key_form_is_checked(value):
