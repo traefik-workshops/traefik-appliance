@@ -55,6 +55,51 @@ What the tests leave out:
 - No test runs Traefik Hub, or uses the NoCloud datasource.
 - No test checks the files in [Examples](examples/README.md).
 
+## Pre-commit hooks
+
+[`.pre-commit-config.yaml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.pre-commit-config.yaml)
+holds the [pre-commit](https://pre-commit.com/) hooks. Install them once in
+each clone:
+
+```sh
+uv tool install pre-commit
+pre-commit install
+```
+
+The hooks run on the files of each commit:
+
+- the file checks: trailing whitespace, end of file, YAML, JSON, merge
+  conflict markers, large files and private keys;
+- gitleaks, on the staged changes;
+- shellcheck and actionlint;
+- `tofu fmt -check`;
+- the Python unit tests, when a file in `src/` or `schema/` changes;
+- the shell tests of the OpenTofu modules, when a file in `terraform/`
+  changes.
+
+The commit-msg hook refuses a commit message with a `Co-Authored-By` trailer
+that names an AI, or with a `Generated with` line.
+
+pre-commit installs gitleaks, shellcheck and actionlint itself. The other
+hooks need `uv`, `tofu`, `jq` and `bash` on the `PATH`. Nix and KVM are not
+necessary: CI runs the Nix checks and the VM tests.
+
+To run all the hooks on all the files:
+
+```sh
+pre-commit run --all-files
+```
+
+[`pre-commit.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/pre-commit.yml)
+runs the same hooks on all the files for each push and pull request. It also
+checks all the commit messages, and scans all the commits with gitleaks. A
+commit made with `git commit --no-verify` does not pass this check.
+
+An example in the documentation can show a private key. Put a placeholder,
+such as `...` or `<the private key>`, between the key markers.
+[`.gitleaks.toml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.gitleaks.toml)
+accepts only a placeholder there.
+
 ## Releases
 
 A maintainer releases a version with the tag `v<VERSION>`, where `<VERSION>`
