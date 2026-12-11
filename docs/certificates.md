@@ -26,8 +26,8 @@ The appliance handles SOPS files like this:
 - A file under `dynamic/` whose name ends in `.sops.yaml` or `.sops.yml`, in
   any letter case, is a SOPS file. A file named `.sops.yaml` and nothing else
   is the configuration of sops, and the appliance does not decrypt it. Keep
-  it at the root of the repository: in `dynamic/`, Traefik would load it as a
-  dynamic file.
+  it at the root of the repository. The appliance refuses a commit with this
+  file in `dynamic/`, because Traefik would load it as a dynamic file.
 - For each new commit, the appliance decrypts each SOPS file into the same
   name without `.sops`: `dynamic/tls.sops.yaml` becomes `dynamic/tls.yaml`.
   The usual checks and the reload follow.
@@ -45,6 +45,8 @@ when:
   `tls.yaml` in the same directory;
 - a file holds SOPS metadata but its name does not end in `.sops.yaml` or
   `.sops.yml`;
+- a file named `.sops.yaml` or `.sops.yml`, in any letter case, is in
+  `dynamic/` or in one of its subdirectories;
 - sops does not finish within 30 seconds.
 
 Traefik accepts inline PEM in `certFile` and `keyFile`, so one SOPS file can
