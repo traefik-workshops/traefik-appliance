@@ -212,8 +212,8 @@ in lower case. The static file can use these top-level keys:
 The appliance refuses every other key, for example `certificatesResolvers`,
 `ocsp`, `spiffe`, `experimental.plugins`, `experimental.localPlugins`, the
 providers other than `file`, and the other `hub` keys. Those keys load
-configuration or plugins from the network at run time, or keep state that the
-appliance does not manage.
+configuration or plugins at run time, or keep state that the appliance does
+not manage.
 
 The allowed keys still reach the network. Metrics, tracing and OTLP exporters
 send data where the static file says. Push access to the repository therefore

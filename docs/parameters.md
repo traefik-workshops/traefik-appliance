@@ -55,7 +55,7 @@ A duration is a whole number and a unit: `ms`, `s`, `m` or `h`.
 | `network.dns` | none | `[192.0.2.2]` | DNS servers. With DHCP, the VM also uses the DNS servers from DHCP. |
 | `network.search` | none | `[example.org]` | DNS search domains. |
 | `network.routes` | none | `[{to: 192.0.2.128/25, via: 192.0.2.126}]` | Extra routes. |
-| `ntp` | the NixOS defaults | `[ntp.example.org]` | NTP servers. They replace the NixOS defaults. With DHCP, the VM also uses the NTP servers from DHCP. |
+| `ntp` | from DHCP, else the NixOS defaults | `[ntp.example.org]` | NTP servers. They replace the NixOS defaults. With DHCP, the VM also uses the NTP servers from DHCP. |
 
 ### Proxy and CA certificates
 

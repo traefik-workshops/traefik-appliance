@@ -88,8 +88,8 @@ drain.
   `traefik-appliance-<version>` with the same checksum and project, and uses it.
   Else Prism Central downloads the URL and puts the image in the project. The
   module gives Prism Central the checksum, but no test shows yet that Prism
-  Central refuses a file with another checksum. The project must be set at creation: a later update does not
-  change it.
+  Central refuses a file with another checksum. The project must be set at
+  creation: a later update does not change it.
 
 ## Inputs
 

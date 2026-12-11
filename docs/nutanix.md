@@ -199,9 +199,9 @@ An apply with a new generation runs these steps:
 1. If an image with the same name and checksum exists, and another set or a
     person uploaded it, the module uses it. With `project_ext_id`, the image
     must also be in that project. Otherwise the module creates one: Prism
-    Central downloads the URL, and the module gives it the SHA-256 to check. The module
-    deletes its own upload when the version changes, so going back to an older
-    version downloads it again.
+    Central downloads the URL, and the module gives it the SHA-256 to check.
+    The module deletes its own upload when the version changes, so going back
+    to an older version downloads it again.
 2. It creates the new VMs, with the category.
 3. It waits until each session that selects the category lists each new VM as
     HEALTHY on each port. It reads the sessions every 10 seconds, for 900

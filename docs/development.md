@@ -135,8 +135,9 @@ passed on the tagged commit. Tag a commit on which CI is green.
 
 A maintainer can also start the release workflow by hand on the tag, for
 example after a failed run. It refuses to run on a branch. `scripts/publish.sh`
-fails when the tag already has a release, a draft included. After a failed
-upload, delete the draft release of the tag, then start the workflow.
+fails when the tag already has a published release. When the upload fails,
+`gh` deletes the draft release that it made. If a cancelled run left a draft
+release of the tag, delete it, then start the workflow.
 
 ## Update workflow
 
