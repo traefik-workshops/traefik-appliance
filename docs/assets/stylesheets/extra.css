@@ -29,6 +29,21 @@
   }
 }
 
+/* Home page: the badge, from a plain Markdown image of
+   assets/images/logo.png placed before the title. It heads the page,
+   on the left edge of the column like the title under it. */
+.md-typeset img[src$="assets/images/logo.png"] {
+  display: block;
+  width: 8rem;
+  margin: 0 0 0.5rem;
+}
+
+@media screen and (min-width: 45em) {
+  .md-typeset img[src$="assets/images/logo.png"] {
+    width: 9rem;
+  }
+}
+
 /* Fonts ------------------------------------------------------------------ */
 
 /* zensical.toml sets font = false, so the theme no longer loads Inter and
