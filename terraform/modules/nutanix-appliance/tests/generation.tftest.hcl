@@ -91,7 +91,7 @@ run "generation_changes_with_placement" {
   }
 }
 
-run "generation_stable_with_vm_count" {
+run "generation_changes_with_vm_count" {
   command = plan
   module { source = "./tests/helpers/generations" }
   variables {
@@ -99,7 +99,7 @@ run "generation_stable_with_vm_count" {
   }
 
   assert {
-    condition     = output.same_generation
-    error_message = "A new number of VMs adds or removes VMs, and keeps the others."
+    condition     = !output.same_generation
+    error_message = "A new number of VMs replaces the set: the old and the new VMs never serve behind one VIP with two static files."
   }
 }

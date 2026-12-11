@@ -21,6 +21,8 @@ locals {
     subnet            = var.subnet_ext_id
     category          = var.category_ext_id
     vm                = var.vm
+    # A VM added to a set would serve a newer static file than its peers.
+    vm_count = var.vm_count
   })), 0, 8))
 
   vm_names = { for i in range(var.vm_count) : tostring(i + 1) => "${var.name}-${local.generation}-${i + 1}" }
