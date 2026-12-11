@@ -104,6 +104,32 @@ goes away when a later commit restores the static file that the VM runs.
 For a new appliance version, run a rollout to the previous version:
 [Roll back a version](nutanix.md#roll-back-a-version).
 
+## Updates
+
+A VM never updates itself. To run a new version, replace the VMs with a
+[rollout](nutanix.md#rollout).
+
+New versions appear on the
+[releases page](https://github.com/traefik-workshops/traefik-appliance/releases).
+Most come from a daily workflow: when Traefik Proxy, Traefik Hub or git-sync
+has a new release in the same major version, the workflow tests it, increments
+the last number of the appliance version, and publishes a release without a
+person. [Automatic updates](development.md#automatic-updates) has the details.
+
+Before a rollout:
+
+- Read the release notes. The version number does not say what changed: a
+  patch release of the appliance can carry a new minor version of Traefik.
+  The notes list the changed components, the nixpkgs diff, the Traefik Proxy
+  advisories, and what govulncheck finds in the binaries.
+- Record the SHA-256 from `SHA256SUMS`, and reuse that value in the rollout.
+  Neither file of a release has a signature. The checksum detects a damaged
+  download, but anyone who can change the release can change both files.
+
+OS fixes from nixpkgs arrive only with such a release, or with one that a
+maintainer makes. A day without a new release of Traefik Proxy, Traefik Hub
+or git-sync brings no new nixpkgs, and nothing scans the OS packages.
+
 ## Limits
 
 Changes:
@@ -138,138 +164,3 @@ Nutanix:
 
 - Some behaviours of Flow are not measured yet: see
   [Open questions](nutanix.md#open-questions).
-
-## Releases
-
-A maintainer releases a version with the tag `v<VERSION>`, where `<VERSION>`
-is the content of the file
-[`VERSION`](https://github.com/traefik-workshops/traefik-appliance/blob/main/VERSION):
-
-```sh
-version=$(cat VERSION)
-git tag --annotate "v$version" --message "Traefik appliance $version"
-git push origin "v$version"
-```
-
-[`release.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/release.yml)
-then checks that the tag matches `VERSION`, checks the versions of the
-binaries, runs the unit tests of the appliance and of the scripts, builds the
-image, `SHA256SUMS` and the release notes with `scripts/release.sh`, and
-publishes the GitHub release with `scripts/publish.sh`. A tag with a `-`, such
-as `v0.1.0-alpha.3`, gives a pre-release.
-
-The release workflow does not run the VM tests, and it does not check that CI
-passed on the tagged commit. Tag a commit on which CI is green.
-
-Each release has two files: the qcow2 image and `SHA256SUMS`. Neither has a
-signature. The checksum detects a damaged download, but anyone who can change
-the release can change both files. The binaries in the image come from the
-upstream container images of Traefik Proxy, Traefik Hub and git-sync, pinned
-by digest in `nix/images.nix` and checked against a fixed hash at build time.
-
-## Automatic updates
-
-Each day at 05:23 UTC,
-[`update.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/update.yml)
-looks for a newer release of Traefik Proxy, Traefik Hub and git-sync in the
-same major version. If there is one, it:
-
-1. pins the new images by digest in `nix/images.nix`;
-2. increments the last number of `VERSION`: `0.1.0-alpha.3` becomes
-   `0.1.0-alpha.4`, and `0.1.0` becomes `0.1.1`;
-3. updates nixpkgs, and runs all checks, VM tests included;
-4. commits the change to `main`, tags it, builds the image and the release
-   notes, and publishes the release.
-
-GitHub starts no workflow for a push made with the workflow token, so
-`release.yml` does not build the same tag again.
-
-The version number does not say what changed inside: a patch release of the
-appliance can carry a new minor version of Traefik. Read the release notes
-before a rollout.
-
-OS fixes from nixpkgs come only with such an update, or with a release that a
-maintainer makes. A day without a new Traefik, Traefik Hub or git-sync release
-brings no new nixpkgs. A new major version of an image needs a maintainer,
-because it can need a change of the configuration.
-
-To try the workflow without a release, start it by hand. Its input `dry_run`
-is `true` by default: the workflow finds, tests and builds the update, and
-does not push or publish it.
-
-## Release notes
-
-[`scripts/release_notes.py`](https://github.com/traefik-workshops/traefik-appliance/blob/main/scripts/release_notes.py)
-writes the release notes:
-
-- the image file name, its SHA-256 and the nixpkgs revision;
-- the changes since the previous release tag: each component with a link to
-  its release notes, the nixpkgs diff, and the commits. The first release says
-  "First release." instead;
-- the published Traefik Proxy advisories that the release fixes, and those
-  that still affect it;
-- what govulncheck finds in `traefik`, `traefik-hub` and `git-sync`;
-- the source container images, with their digests.
-
-A query that fails goes into the notes as text and does not stop the release.
-Traefik Hub has no public advisory list; its own release notes name its
-security fixes. Nothing scans the OS packages from nixpkgs.
-
-## Tests
-
-[`ci.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/ci.yml)
-runs `nix flake check` on each push and pull request. The checks are:
-
-- `binaries-version`: the binaries in the image report the pinned versions;
-- `pytest` and `scripts`: the unit tests of the appliance and of the scripts;
-- `docs`: the documentation site builds, with no broken link or anchor;
-- the VM tests, in QEMU:
-  - `boot`: cloud-init, the users, the login messages, the closed gate, the
-    identity and invalid parameters;
-  - `config`: serving, a dynamic change under load, refused commits, the gate,
-    a static change, a first boot with Git down, a reboot with Git down;
-  - `shutdown`: open requests during a power off;
-  - `sops`: SOPS files, another age key, a reboot;
-  - `telemetry`: OTLP export to a collector.
-
-What the tests leave out:
-
-- The VM tests build a test VM from the appliance modules, not the qcow2 image
-  with its AHV settings. No test boots the release image.
-- Nothing tests the OpenTofu modules against a real Prism Central. The
-  modules have their own tests, which CI does not run: `tofu test` plans with
-  a mock provider, and the scripts run against a fake `curl`. See
-  [`nutanix-appliance`](https://github.com/traefik-workshops/traefik-appliance/blob/main/terraform/modules/nutanix-appliance/README.md#tests)
-  and
-  [`nutanix-flow-lb`](https://github.com/traefik-workshops/traefik-appliance/blob/main/terraform/modules/nutanix-flow-lb/README.md#tests).
-- No test runs Traefik Hub, or uses the NoCloud datasource.
-- No test checks the files in [Examples](examples/README.md).
-
-## Build and test
-
-You need an x86_64 Linux host with Nix, flakes and KVM:
-
-```sh
-nix build .#qcow2         # the AHV image
-nix flake check           # all checks, VM tests included
-scripts/release.sh out/   # the image, SHA256SUMS and the release notes
-```
-
-`scripts/release.sh` scans the binaries only when `govulncheck` is on the
-`PATH`. The workflows run it like this:
-
-```sh
-nix shell --inputs-from . nixpkgs#govulncheck --command scripts/release.sh out
-```
-
-The pins:
-
-- `nix/images.nix` pins each container image by digest. No other file names
-  an image.
-- `flake.lock` pins nixpkgs.
-- Each OpenTofu module commits its `.terraform.lock.hcl`.
-
-[`docs.yml`](https://github.com/traefik-workshops/traefik-appliance/blob/main/.github/workflows/docs.yml)
-publishes this site on GitHub Pages after a push to `main` that changes
-`docs/`. [Zensical](https://zensical.org/) builds it from `docs/` and
-`zensical.toml`.

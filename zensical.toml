@@ -19,6 +19,7 @@ nav = [
   { "Deploy on Nutanix AHV" = "nutanix.md" },
   { "Examples" = "examples/README.md" },
   { "Operations" = "operations.md" },
+  { "Development" = "development.md" },
 ]
 extra_css = ["assets/stylesheets/extra.css"]
 

@@ -120,4 +120,6 @@ or in [`docs/`](docs/README.md):
 - 📋 [Examples](docs/examples/README.md): cloud-init documents, a
   configuration repository and OpenTofu snippets to copy.
 - 🛠️ [Operations](docs/operations.md): what runs on the VM, troubleshooting,
-  releases and limits.
+  updates and limits.
+- 🧱 [Development](docs/development.md): build, tests, and the release and
+  update workflows.

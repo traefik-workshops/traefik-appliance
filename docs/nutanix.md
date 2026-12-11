@@ -47,9 +47,8 @@ On the runner, the machine that runs `tofu apply`:
   VMs, but you need one, or a jump host, to reach them over SSH.
 
 From the release: the URL of the qcow2 file and its SHA-256 from
-`SHA256SUMS`. Record the checksum when you vet a release, and reuse that
-value: `SHA256SUMS` has no signature (see
-[Releases](operations.md#releases)).
+`SHA256SUMS`. See [Updates](operations.md#updates) for what to check before
+you use a release.
 
 ## Credentials
 

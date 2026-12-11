@@ -30,7 +30,9 @@ in the README. It creates one VM by hand in Prism Central.
   recovery.
 - [Examples](examples/README.md): files to copy.
 - [Operations](operations.md): what runs on the VM, troubleshooting, rollback,
-  releases and limits.
+  updates and limits.
+- [Development](development.md): build, tests, and the release and update
+  workflows.
 
 ## Terms
 
