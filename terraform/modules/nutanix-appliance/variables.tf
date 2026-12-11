@@ -124,7 +124,7 @@ variable "anti_affinity" {
 }
 
 variable "drain_delay" {
-  description = "Seconds to wait after the session no longer lists an old VM, before its ACPI shutdown. Spike Q5 measures the correct value."
+  description = "Seconds to wait after the session no longer lists an old VM, before its ACPI shutdown. Nobody has measured the correct value on Flow yet."
   type        = number
   default     = 25
 

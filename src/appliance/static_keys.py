@@ -1,4 +1,4 @@
-"""The keys that the static file from Git can use (design section 8.4).
+"""The keys that the static file from Git can use.
 
 Traefik reads static keys without case, so each check compares keys in lower case.
 """
