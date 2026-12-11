@@ -45,8 +45,8 @@ runs.
 A dynamic change, where the static file is the same: the appliance makes the
 snapshot live and sends SIGHUP to Traefik. Traefik reloads without a restart,
 and open requests finish. Traefik builds its middlewares and health checks
-again on a reload, so the counters of `rateLimit` and `inFlightReq` start from
-zero. If the local probe does not show the new revision within 15 seconds, the
+again on a reload, so the counters of `inFlightReq`, and of `rateLimit`
+without Redis, start from zero. If the local probe does not show the new revision within 15 seconds, the
 appliance switches back and refuses the commit.
 
 A static change: the VM keeps serving its revision and reports the commit in
