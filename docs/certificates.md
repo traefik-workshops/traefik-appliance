@@ -60,68 +60,68 @@ each file.
 
 1. Make an age key pair for the VMs:
 
-   ```sh
-   age-keygen -o appliance.agekey
-   ```
+    ```sh
+    age-keygen -o appliance.agekey
+    ```
 
-   The command writes the secret key to the file and prints the public key.
-   Do not commit the file. age 1.4 makes a post-quantum key by default, with a
-   long public key that starts with `age1pq1`. The appliance accepts
-   post-quantum and X25519 keys.
+    The command writes the secret key to the file and prints the public key.
+    Do not commit the file. age 1.4 makes a post-quantum key by default, with a
+    long public key that starts with `age1pq1`. The appliance accepts
+    post-quantum and X25519 keys.
 
 2. Put the public key in `.sops.yaml`:
 
-   ```yaml
-   creation_rules:
-     - path_regex: 'dynamic/.*\.sops\.ya?ml$'
-       encrypted_regex: '^(certFile|keyFile)$'
-       age: age1...
-   ```
+    ```yaml
+    creation_rules:
+      - path_regex: 'dynamic/.*\.sops\.ya?ml$'
+        encrypted_regex: '^(certFile|keyFile)$'
+        age: age1...
+    ```
 
-   `encrypted_regex` encrypts only the values of `certFile` and `keyFile`, so
-   the rest of the file stays readable in a review. Add your own age public
-   key as a second recipient if you want to edit the file without the key
-   that the VMs use.
+    `encrypted_regex` encrypts only the values of `certFile` and `keyFile`, so
+    the rest of the file stays readable in a review. Add your own age public
+    key as a second recipient if you want to edit the file without the key
+    that the VMs use.
 
 3. Write the certificate chain and the private key in
-   `dynamic/tls.sops.yaml`:
+    `dynamic/tls.sops.yaml`:
 
-   ```yaml
-   tls:
-     certificates:
-       - certFile: |
-           -----BEGIN CERTIFICATE-----
-           ...
-         keyFile: |
-           -----BEGIN PRIVATE KEY-----
-           <the private key of app.example.org>
-           -----END PRIVATE KEY-----
-   ```
+    ```yaml
+    tls:
+      certificates:
+        - certFile: |
+            -----BEGIN CERTIFICATE-----
+            ...
+          keyFile: |
+            -----BEGIN PRIVATE KEY-----
+            <the private key of app.example.org>
+            -----END PRIVATE KEY-----
+    ```
 
 4. Encrypt the file, then commit it:
 
-   ```sh
-   sops --encrypt --in-place dynamic/tls.sops.yaml
-   git add .sops.yaml dynamic/tls.sops.yaml
-   git commit -m "Add the certificate of app.example.org"
-   ```
+    ```sh
+    sops --encrypt --in-place dynamic/tls.sops.yaml
+    git add .sops.yaml dynamic/tls.sops.yaml
+    git commit -m "Add the certificate of app.example.org"
+    ```
 
-   sops looks for `.sops.yaml` in the current directory and its parents.
+    sops looks for `.sops.yaml` in the current directory and its parents.
 
 5. Give the secret key to the VMs in `config.git.sops.age_key`. It is the line
-   of `appliance.agekey` that starts with `AGE-SECRET-KEY-PQ-1` (post-quantum)
-   or `AGE-SECRET-KEY-1` (X25519):
+    of `appliance.agekey` that starts with `AGE-SECRET-KEY-PQ-1` (post-quantum)
+    or `AGE-SECRET-KEY-1` (X25519):
 
-   ```yaml
-   traefik_appliance:
-     config:
-       git:
-         sops:
-           age_key: AGE-SECRET-KEY-1...
-   ```
+    ```yaml
+    traefik_appliance:
+      config:
+        git:
+          sops:
+            age_key: AGE-SECRET-KEY-1...
+    ```
 
-   [sops-age-key.yaml](examples/cloud-config/sops-age-key.yaml) is a complete
-   document.
+    [sops-age-key.yaml](examples/cloud-config/sops-age-key.yaml) is a complete
+    document.
 
 ### Rotate a certificate
 
@@ -142,21 +142,21 @@ refused commit:
 
 1. Add the new public key to `.sops.yaml`, next to the old one:
 
-   ```yaml
-   creation_rules:
-     - path_regex: 'dynamic/.*\.sops\.ya?ml$'
-       encrypted_regex: '^(certFile|keyFile)$'
-       age:
-         - age1...   # the old key
-         - age1...   # the new key
-   ```
+    ```yaml
+    creation_rules:
+      - path_regex: 'dynamic/.*\.sops\.ya?ml$'
+        encrypted_regex: '^(certFile|keyFile)$'
+        age:
+          - age1...   # the old key
+          - age1...   # the new key
+    ```
 
 2. Run `sops updatekeys dynamic/tls.sops.yaml` with a secret key that decrypts
-   the file today, and commit. Both keys now decrypt it.
+    the file today, and commit. Both keys now decrypt it.
 3. Deploy new VMs with the new secret key. With OpenTofu, that is a
-   [rollout](nutanix.md#rollout).
+    [rollout](nutanix.md#rollout).
 4. Remove the old public key from `.sops.yaml`, run `sops updatekeys` again,
-   and commit.
+    and commit.
 
 `sops updatekeys` keeps the data key of the file. That is enough for a planned
 change, but not after a leak: whoever holds the old age key can decrypt an old

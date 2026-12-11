@@ -44,10 +44,10 @@ To use it:
 
 1. Put your host name and server addresses in `dynamic/app.yaml`.
 2. Either put your certificate in `dynamic/tls.sops.yaml` and encrypt it, as
-   [SOPS in Git](../certificates.md#sops-in-git) shows, or delete
-   `dynamic/tls.sops.yaml` and `.sops.yaml`. Do one of the two before the
-   first commit: the appliance refuses a commit with a SOPS file that does not
-   decrypt.
+    [SOPS in Git](../certificates.md#sops-in-git) shows, or delete
+    `dynamic/tls.sops.yaml` and `.sops.yaml`. Do one of the two before the
+    first commit: the appliance refuses a commit with a SOPS file that does not
+    decrypt.
 3. Commit and push.
 
 Without a certificate, Traefik serves its default one, which no client

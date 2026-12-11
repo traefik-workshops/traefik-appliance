@@ -146,10 +146,10 @@ same major version. If there is one, it:
 
 1. pins the new images by digest in `nix/images.nix`;
 2. increments the last number of `VERSION`: `0.1.0-alpha.3` becomes
-   `0.1.0-alpha.4`, and `0.1.0` becomes `0.1.1`;
+    `0.1.0-alpha.4`, and `0.1.0` becomes `0.1.1`;
 3. updates nixpkgs, and runs all checks, VM tests included;
 4. commits the change to `main`, tags it, builds the image and the release
-   notes, and publishes the release.
+    notes, and publishes the release.
 
 The workflow pushes the commit and the tag in one atomic push: either both
 reach GitHub, or neither does. GitHub starts no workflow for a push made with

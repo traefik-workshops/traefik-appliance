@@ -76,33 +76,33 @@ encrypted, or in a backend with access control.
 
 1. Copy the example files:
 
-   ```sh
-   cd terraform/examples/nutanix
-   cp terraform.tfvars.example terraform.tfvars
-   cp cloud-config.example.yaml cloud-config.yaml
-   ```
+    ```sh
+    cd terraform/examples/nutanix
+    cp terraform.tfvars.example terraform.tfvars
+    cp cloud-config.example.yaml cloud-config.yaml
+    ```
 
 2. In `terraform.tfvars`, set `appliance_version` and `image.url` to the
-   [published release](https://github.com/traefik-workshops/traefik-appliance/releases)
-   that you want, and replace each `<...>` value.
+    [published release](https://github.com/traefik-workshops/traefik-appliance/releases)
+    that you want, and replace each `<...>` value.
 3. In `cloud-config.yaml`, replace each `<...>` value. Leave out `hostname`:
-   the module gives each VM its VM name as host name.
+    the module gives each VM its VM name as host name.
 4. List every entry point port of your static file in `ports` now. See
-   [Ports](#ports).
+    [Ports](#ports).
 5. Set the credentials:
 
-   ```sh
-   export NUTANIX_ENDPOINT=<Prism Central host>
-   export NUTANIX_USERNAME=<user> NUTANIX_PASSWORD=<password>
-   ```
+    ```sh
+    export NUTANIX_ENDPOINT=<Prism Central host>
+    export NUTANIX_USERNAME=<user> NUTANIX_PASSWORD=<password>
+    ```
 
 6. Deploy:
 
-   ```sh
-   tofu init
-   tofu plan
-   tofu apply
-   ```
+    ```sh
+    tofu init
+    tofu plan
+    tofu apply
+    ```
 
 7. Send traffic to the VIP (output `vip`).
 
@@ -197,27 +197,27 @@ wait and the drain, and deletes the old VMs while they still serve traffic.
 An apply with a new generation runs these steps:
 
 1. If an image with the same name and checksum exists, and another set or a
-   person uploaded it, the module uses it. With `project_ext_id`, the image
-   must also be in that project. Otherwise the module creates one: Prism
-   Central downloads the URL, and the module gives it the SHA-256 to check. The module
-   deletes its own upload when the version changes, so going back to an older
-   version downloads it again.
+    person uploaded it, the module uses it. With `project_ext_id`, the image
+    must also be in that project. Otherwise the module creates one: Prism
+    Central downloads the URL, and the module gives it the SHA-256 to check. The module
+    deletes its own upload when the version changes, so going back to an older
+    version downloads it again.
 2. It creates the new VMs, with the category.
 3. It waits until each session that selects the category lists each new VM as
-   HEALTHY on each port. It reads the sessions every 10 seconds, for 900
-   seconds at most.
+    HEALTHY on each port. It reads the sessions every 10 seconds, for 900
+    seconds at most.
 4. It drains the old VMs:
-   1. It stops if fewer than `vm_count` VMs of the set are HEALTHY. It checks
-      this even when no old VM is left.
-   2. It stops if a member of these sessions is not a VM of the set: its name
-      does not match `<name>-<generation>-<number>`.
-   3. It finds the old VMs: each session member that is not a current VM,
-      and each VM whose name matches the set but is not a current VM.
-   4. It removes the category from each old VM that has it.
-   5. It waits until no session lists an old VM, for 300 seconds at most.
-   6. It waits `drain_delay` seconds (default 25), once for all old VMs.
-   7. It sends an ACPI shutdown to each old VM and waits for the power state
-      OFF, for `traefik.shutdown_timeout` plus 60 seconds at most.
+    1. It stops if fewer than `vm_count` VMs of the set are HEALTHY. It checks
+        this even when no old VM is left.
+    2. It stops if a member of these sessions is not a VM of the set: its name
+        does not match `<name>-<generation>-<number>`.
+    3. It finds the old VMs: each session member that is not a current VM,
+        and each VM whose name matches the set but is not a current VM.
+    4. It removes the category from each old VM that has it.
+    5. It waits until no session lists an old VM, for 300 seconds at most.
+    6. It waits `drain_delay` seconds (default 25), once for all old VMs.
+    7. It sends an ACPI shutdown to each old VM and waits for the power state
+        OFF, for `traefik.shutdown_timeout` plus 60 seconds at most.
 5. It deletes the old VMs, also those that are still on.
 
 An old VM that no session lists still gets the drain delay and the ACPI
@@ -268,9 +268,9 @@ except the old VMs whose category the drain already removed.
 For a VM that is not HEALTHY:
 
 1. Find the cause on a new VM: see
-   [Troubleshooting](operations.md#troubleshooting).
+    [Troubleshooting](operations.md#troubleshooting).
 2. Fix the input, or set the version and the image of the last good rollout
-   again.
+    again.
 3. Run `tofu apply`.
 
 The next apply creates new VMs for the corrected input, and the drain removes
