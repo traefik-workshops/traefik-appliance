@@ -96,3 +96,89 @@
 .md-typeset a:is(:hover, :focus) {
   text-decoration-color: currentcolor;
 }
+
+/* Reading ---------------------------------------------------------------- */
+
+/* Body text at 16px instead of 15px. */
+@media screen {
+  .md-content__inner.md-typeset {
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+}
+
+/* Prose keeps a measure of about 70 characters (it ran to 97); code
+   blocks and tables keep the full width of the column. */
+.md-content__inner > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote) {
+  max-width: 36em;
+}
+
+/* Headings balance their lines; paragraphs avoid a lone last word. */
+.md-typeset :is(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+.md-typeset :is(p, li) {
+  text-wrap: pretty;
+}
+
+/* Tables fill the column, like the code blocks; a wide table grows past
+   the column and its wrapper scrolls. */
+.md-typeset__table {
+  display: block;
+}
+
+.md-typeset__table > table:not([class]) {
+  display: table;
+  width: 100%;
+}
+
+/* Reference tables (the parameters) at 14px instead of 12.8px, with a
+   tighter line than prose and compact cells. The key in the first column
+   never breaks (the theme cut "network.addre|ss"); a long value in the
+   other columns may wrap, so that the table fits the column on a
+   desktop. */
+.md-typeset table:not([class]) {
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.md-typeset table:not([class]) :is(th, td) {
+  padding: 0.75em 1em;
+}
+
+.md-typeset table:not([class]) code {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}
+
+/* Notes: the docs use a blockquote for a warning ("It holds secrets",
+   "It is not available yet"). The theme set it in light grey, the
+   quietest text of the page; here it reads at full strength on a warm
+   tint. The [dir] prefix matches the specificity of the theme's
+   one-sided border, which this full border replaces. */
+[dir] .md-typeset blockquote {
+  padding: 0.8em 1em;
+  color: var(--md-default-fg-color);
+  background-color: var(--md-accent-fg-color--transparent);
+  border: 1px solid color-mix(in srgb, var(--md-accent-fg-color) 35%, transparent);
+  border-radius: 0.4rem;
+}
+
+.md-typeset blockquote > :first-child {
+  margin-top: 0;
+}
+
+.md-typeset blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* Code blocks: the copy button stays visible without hover (touch
+   screens have none), at 4.7:1 instead of 1.1:1. */
+.md-code__button {
+  color: var(--md-default-fg-color--light);
+}
