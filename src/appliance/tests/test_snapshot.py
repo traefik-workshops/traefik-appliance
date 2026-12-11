@@ -6,7 +6,7 @@ import pytest
 import yaml
 
 from appliance.paths import Paths
-from appliance.snapshot import Refused, check_snapshot, make_snapshot
+from appliance.snapshot import Refused, check_snapshot, decode, make_snapshot
 
 STATIC = "entryPoints:\n  web:\n    address: ':80'\n"
 DYNAMIC = (
@@ -161,6 +161,12 @@ def test_snapshot_refuses_bad_yaml(worktree):
 def test_snapshot_refuses_a_file_that_the_decoder_cannot_build(worktree, name, text):
     write(worktree, f"site/dynamic/{name}", text)
     assert refusal(check_snapshot, worktree / "site") == f"dynamic/{name}: the file does not decode"
+
+
+def test_decode_does_not_refuse_a_file_that_it_cannot_read(tmp_path):
+    # A local error, for example a disk error, must reach the retry of the next run.
+    with pytest.raises(FileNotFoundError):
+        decode(tmp_path / "missing.yaml", "missing.yaml")
 
 
 def test_snapshot_refuses_bad_toml(worktree):
