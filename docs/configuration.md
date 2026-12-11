@@ -75,7 +75,7 @@ add certificates.
 
 The value of each top-level key must be a mapping. The appliance also refuses
 two keys that differ only in case. In the static file and in the dynamic files,
-it refuses a key that is not ASCII text, for example a key with the tag
+it refuses a key that is not ASCII text. An example is a key with the tag
 `!!binary`. The refusal reason names the key.
 
 ## Reserved names
@@ -83,9 +83,9 @@ it refuses a key that is not ASCII text, for example a key with the tag
 The appliance refuses a commit that uses one of these names:
 
 - the directory `dynamic/!appliance/`, and each name in `dynamic/` that sorts
-  before it in byte order, for example a name that starts with a space or with
+  before it in byte order. Examples are a name that starts with a space or with
   `!a`. Traefik reads the dynamic files in byte order and keeps the first
-  definition of a name, so the file of the appliance must come first;
+  definition of a name. Thus the file of the appliance must come first;
 - the top-level names `secrets` and `traefik.yaml`;
 - the middleware `appliance`, the router `appliance-revision` and the entry
   point `appliance`;
@@ -135,8 +135,8 @@ On a new VM, the first commit starts Traefik. If Traefik does not load it within
 and the gate stays closed.
 
 One commit reaches every VM of a set within one `period`. To limit the effect of
-a wrong commit, give each set its own `ref`, and let a canary set follow the
-branch first.
+a wrong commit, give each set its own `ref`. Let a canary set follow the branch
+first.
 
 ## The readiness gate
 

@@ -27,8 +27,8 @@ behind the load balancer.
 > This method is planned. It is not available yet: the appliance refuses
 > `certificatesResolvers` today.
 
-Traefik Hub gets the certificates from an ACME CA, and keeps them in
-HashiCorp Vault. All VMs of a set use the same Vault storage, so they share the
+Traefik Hub gets the certificates from a CA with the ACME protocol (Automatic
+Certificate Management Environment), and keeps them in HashiCorp Vault. All VMs of a set use the same Vault storage, so they share the
 certificates. Traefik Hub renews them automatically. No person handles a
 private key, and a renewal needs no commit and no new VM.
 
@@ -47,7 +47,8 @@ The Traefik Hub documentation tells the options of
 
 ## 2. SOPS in Git
 
-SOPS encrypts the certificate files of the configuration repository with age.
+SOPS (Secrets OPerationS) encrypts the certificate files of the configuration
+repository with age.
 The VMs get the age key one time, from cloud-init. After that, a rotation is a
 commit.
 

@@ -1,7 +1,7 @@
 # Operations
 
-This page tells you how a release occurs, how the image stays up to date, how
-to build and test the appliance, and the limits of the appliance.
+This page tells you how a release occurs, how the image stays up to date, and
+how to build and test the appliance. It also lists the limits of the appliance.
 
 - [Releases](#releases)
 - [Automatic updates](#automatic-updates)
@@ -71,9 +71,11 @@ update, but it does not push or publish it.
 notes. They contain:
 
 - the name of the image file, its SHA-256 checksum and the nixpkgs revision;
-- the changes since the previous release tag: each component that changed,
-  with a link to its release notes, the nixpkgs change with a link to the diff,
-  and the commits. The first release shows "First release.";
+- the changes since the previous release tag. The first release shows "First
+  release." instead:
+  - each component that changed, with a link to its release notes;
+  - the nixpkgs change, with a link to the diff;
+  - the commits;
 - the published Traefik Proxy advisories that the release fixes, and the ones
   that still affect it;
 - the known vulnerabilities that govulncheck finds in the three binaries:
@@ -101,8 +103,8 @@ nix flake check           # all checks, with the VM tests
 scripts/release.sh out/   # the image, SHA256SUMS and the release notes
 ```
 
-`nix flake check` checks the versions of the binaries, runs the unit tests of
-the appliance and of the scripts, and runs the VM tests `boot`, `config`,
+`nix flake check` checks the versions of the binaries. It also runs the unit
+tests of the appliance and of the scripts, and the VM tests: `boot`, `config`,
 `shutdown` and `telemetry`.
 
 `scripts/release.sh` scans the binaries only when `govulncheck` is on the

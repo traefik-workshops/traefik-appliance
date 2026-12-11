@@ -61,9 +61,10 @@ balancer, use OpenTofu: see [Deploy on Nutanix AHV](docs/nutanix.md).
          url: https://git.example.org/edge/traefik-configs.git
    ```
 
-4. Upload the image to Prism Central, and create a VM from it: 2 vCPU, 2 GiB of
-   memory, a disk of 20 GiB or more, one network interface, and legacy BIOS
-   boot. Add a serial port to see the console messages.
+4. Upload the image to Prism Central, and create a VM from it. The VM needs
+   2 vCPU, 2 GiB of memory, a disk of 20 GiB or more, and one network
+   interface. Set legacy BIOS boot. Add a serial port to see the console
+   messages.
 5. Put the cloud-init document in the guest customization of the VM.
 6. Start the VM. The appliance syncs the repository, starts Traefik, and opens
    the gate when Traefik answers.
