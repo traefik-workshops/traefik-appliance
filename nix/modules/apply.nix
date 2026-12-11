@@ -63,6 +63,8 @@ in
     timerConfig = {
       OnActiveSec = "60s";
       OnUnitInactiveSec = "60s";
+      # The default accuracy of 1 min can delay a run by up to 60 s more.
+      AccuracySec = "1s";
     };
   };
 

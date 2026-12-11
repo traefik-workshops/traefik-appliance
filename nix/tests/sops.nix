@@ -86,7 +86,7 @@ pkgs.testers.runNixOSTest (
 
       with subtest("sops-serves"):
           rev2 = commit(tls("good"), "certificate in a SOPS file")
-          wait_applied(appliance, ip, rev2, timeout=60)
+          wait_applied(appliance, ip, rev2)
           client.succeed(sops_certificate())
           appliance.fail("test -e /etc/traefik/dynamic/tls.sops.yaml")
           assert appliance.succeed(f"stat -c '%a %U %G' {plain}").strip() == "640 root traefik"
@@ -98,7 +98,7 @@ pkgs.testers.runNixOSTest (
 
       with subtest("sops-other-key"):
           rev3 = commit(tls("other"), "certificate for another key")
-          wait_header("X-Appliance-Config-Refused", rev3, ip, timeout=60)
+          wait_header("X-Appliance-Config-Refused", rev3, ip)
           wait_state(appliance, "refused_rev", rev3)
           assert headers(ip)["x-appliance-config-revision"] == rev2
           client.succeed(sops_certificate())

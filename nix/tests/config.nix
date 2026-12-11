@@ -78,14 +78,14 @@ pkgs.testers.runNixOSTest (
           load("oha-keepalive")
           load("oha-new-conn", options="--disable-keepalive")
           rev2 = commit(extra("one"), "dynamic")
-          wait_applied(appliance, ip, rev2, timeout=60)
+          wait_applied(appliance, ip, rev2)
           assert_no_failure(load_result("oha-keepalive"))
           assert_no_failure(load_result("oha-new-conn"))
           assert main_pid() == pid
 
       with subtest("bad-commit"):
           rev3 = commit({"dynamic/app.yaml": "http:\n  routers: [\n"}, "invalid yaml")
-          wait_header("X-Appliance-Config-Refused", rev3, ip, timeout=60)
+          wait_header("X-Appliance-Config-Refused", rev3, ip)
           wait_state(appliance, "refused_rev", rev3)
           assert headers(ip)["x-appliance-config-revision"] == rev2
           rev3b = commit({"dynamic/app.yaml": dynamic().replace("rule: PathPrefix", "unknownKey: x\n      rule: PathPrefix")}, "unknown key")
@@ -100,7 +100,7 @@ pkgs.testers.runNixOSTest (
           assert h["x-appliance-config-revision"] in (rev2, rev3b)
           assert (h["x-appliance-config-revision"] == rev3b) != (h.get("x-appliance-config-refused") == rev3b)
           good = commit({"dynamic/app.yaml": dynamic()}, "fix")
-          wait_applied(appliance, ip, good, timeout=60)
+          wait_applied(appliance, ip, good)
 
       with subtest("gate"):
           appliance.succeed("systemctl kill -s STOP traefik.service")
@@ -119,12 +119,12 @@ pkgs.testers.runNixOSTest (
       with subtest("static-change"):
           pid = main_pid()
           rev4 = commit({"static/traefik.yaml": STATIC + "global:\n  checkNewVersion: false\n"}, "static")
-          wait_header("X-Appliance-Config-Pending", rev4, ip, timeout=60)
+          wait_header("X-Appliance-Config-Pending", rev4, ip)
           wait_state(appliance, "pending", rev4)
           assert headers(ip)["x-appliance-config-revision"] == good
           assert main_pid() == pid
           rev5 = commit(extra("two"), "dynamic after static")
-          wait_header("X-Appliance-Config-Pending", rev5, ip, timeout=60)
+          wait_header("X-Appliance-Config-Pending", rev5, ip)
           wait_state(appliance, "pending", rev5)
           assert headers(ip)["x-appliance-config-revision"] == good
           reboot(appliance)
@@ -139,7 +139,7 @@ pkgs.testers.runNixOSTest (
           late.fail("systemctl is-active traefik.service")
           connection_refused(late_ip)
           git.succeed("systemctl start git-daemon.service")
-          wait_applied(late, late_ip, rev5, timeout=30)
+          wait_applied(late, late_ip, rev5)
           h = headers(late_ip)
           assert "x-appliance-config-pending" not in h, h
           assert h["x-appliance-node"] == "edge-2", h
@@ -147,7 +147,7 @@ pkgs.testers.runNixOSTest (
 
       with subtest("revert-static"):
           rev6 = commit({"static/traefik.yaml": STATIC}, "revert static")
-          wait_applied(appliance, ip, rev6, timeout=60)
+          wait_applied(appliance, ip, rev6)
           assert "x-appliance-config-pending" not in headers(ip)
 
       with subtest("git-down"):
@@ -158,7 +158,7 @@ pkgs.testers.runNixOSTest (
 
       with subtest("boot-after-bad-commit"):
           rev7 = commit({"dynamic/app.yaml": "http:\n  routers: [\n"}, "invalid again")
-          wait_header("X-Appliance-Config-Refused", rev7, ip, timeout=60)
+          wait_header("X-Appliance-Config-Refused", rev7, ip)
           wait_state(appliance, "refused_rev", rev7)
           reboot(appliance)
           wait_header("X-Appliance-Config-Revision", rev6, ip, timeout=120)
@@ -168,7 +168,7 @@ pkgs.testers.runNixOSTest (
           # The text check does not see this name. Traefik keeps the first definition.
           own = "http:\n  middlewares:\n    appli{{/* */}}ance:\n      headers:\n        customResponseHeaders:\n          X-Appliance-Node: author\n"
           rev8 = commit({"dynamic/app.yaml": dynamic(), "dynamic/0-own.yaml": own}, "own appliance middleware")
-          wait_applied(appliance, ip, rev8, timeout=60)
+          wait_applied(appliance, ip, rev8)
           assert headers(ip)["x-appliance-node"] == "edge-1"
     '';
   }

@@ -141,14 +141,17 @@ rec {
         out = client.succeed(f"curl -sk --max-time 5 -o /dev/null -D - {scheme}://{target}/")
         return {k.strip().lower(): v.strip() for k, v in (l.split(":", 1) for l in out.splitlines() if ":" in l)}
 
-    def wait_header(name, value, target, timeout=90):
+    # A sync that lands while an apply runs waits for the apply timer: 60 s after that run.
+    APPLY_TIMEOUT = 120
+
+    def wait_header(name, value, target, timeout=APPLY_TIMEOUT):
         check = f"curl -s --max-time 3 -o /dev/null -D - http://{target}/ | tr -d '\\r' | grep -ix '{name}: {value}'"
         client.wait_until_succeeds(check, timeout=timeout)
 
-    def wait_state(machine, key, value):
-        machine.wait_until_succeeds(f"test \"$(jq -r .{key} /var/lib/appliance/state.json)\" = {value}", timeout=60)
+    def wait_state(machine, key, value, timeout=APPLY_TIMEOUT):
+        machine.wait_until_succeeds(f"test \"$(jq -r .{key} /var/lib/appliance/state.json)\" = {value}", timeout=timeout)
 
-    def wait_applied(machine, target, rev, timeout=90):
+    def wait_applied(machine, target, rev, timeout=APPLY_TIMEOUT):
         wait_header("X-Appliance-Config-Revision", rev, target, timeout=timeout)
         wait_state(machine, "applied", rev)
   '';
