@@ -284,7 +284,7 @@ def run(paths: Paths, host: Host, boot: bool = False) -> int:
         fcntl.flock(lock, fcntl.LOCK_EX)
         state = State.load(paths)
         live = _restore_applied(paths, state)
-        if boot and live is None:
+        if live is None:
             state = replace(state, processed=None)
         if live and not host.traefik_active():
             _start_live(ctx, state, live)

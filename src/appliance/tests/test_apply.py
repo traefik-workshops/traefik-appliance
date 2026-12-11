@@ -371,6 +371,15 @@ def test_first_boot_bad_revision_retried_at_next_boot(paths):
     assert host.revision() == "rev1"
 
 
+def test_first_boot_timeout_retried_at_the_next_run(paths):
+    commit(paths, "rev1")
+    A.run(paths, FakeHost(paths, broken={"rev1"}), boot=True)
+    host = FakeHost(paths)
+    A.run(paths, host)
+    assert host.revision() == "rev1"
+    assert State.load(paths).applied == "rev1"
+
+
 def test_first_boot_refused_revision_then_good_commit(paths):
     commit(paths, "rev1", static="entryPoints: [\n")
     host = FakeHost(paths)
