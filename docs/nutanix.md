@@ -149,11 +149,12 @@ several places:
   spreads the VMs over the hosts when it can.
 
 Give each set a name that no other set in Prism Central uses. The drain finds
-the old VMs of a set by name across all of Prism Central, and the session
-script finds its session by name, so two OpenTofu states with the same set name
-drain each other's VMs and replace each other's session. The generation has 8
-hexadecimal characters, so a set `edge` does not take the VMs of a set
-`edge-dr`.
+the old VMs of a set by name across all of Prism Central, so two OpenTofu
+states with the same set name drain each other's VMs. The session script also
+finds its session by name. If a session with that name exists and does not
+select the category of the set, the create step stops with exit code 1 and
+changes nothing. The generation has 8 hexadecimal characters, so a set `edge`
+does not take the VMs of a set `edge-dr`.
 
 Give each set its own category, and do not put that category on any other VM:
 the health wait and the drain stop when a member of the session is not a VM of

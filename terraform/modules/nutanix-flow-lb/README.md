@@ -9,9 +9,16 @@ The session selects the VMs that have the category.
 
 The nutanix provider has no resource for a load balancer session. The script
 `scripts/lb-session.sh` calls the networking API with the `NUTANIX_*` variables
-of the runner. It creates the session, adopts a session with the same name and
-spec, and deletes and creates again a session whose spec is different. At
-destroy, it deletes the session only if its spec is still its own.
+of the runner. It creates the session, and adopts a session with the same name
+and spec. It deletes and creates again a session with the same name and a
+different spec only if that session selects the category of the set. Else it
+stops with exit code 1 and changes nothing. At destroy, it deletes the session
+only if its spec is still its own.
+
+The script uses `scripts/pc-api.sh` of the module
+[nutanix-appliance](../nutanix-appliance/README.md). Keep the two modules in
+the same repository tree, as in this repository: a Git source with
+`//terraform/modules/nutanix-flow-lb` downloads both.
 
 Declare all entry point ports of Traefik when you create the session. A change
 of the virtual IP address (VIP), the ports or the health check replaces the
