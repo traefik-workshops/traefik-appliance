@@ -1,3 +1,5 @@
+import pytest
+
 from appliance import gate as gate_module
 from appliance.gate import Gate, nft_script
 
@@ -56,3 +58,15 @@ def test_close_writes_the_closed_rules_and_exits(monkeypatch):
     monkeypatch.setattr(gate_module, "probe_revision", no_probe)
     assert gate_module.main(["--close"]) == 0
     assert applied == ["closed"]
+
+
+def test_writes_the_rules_on_each_tick_and_prints_only_changes(monkeypatch, capsys):
+    scripts = []
+    monkeypatch.setattr(gate_module.subprocess, "run", lambda cmd, input, **kwargs: scripts.append(input))
+    monkeypatch.setattr(gate_module.time, "sleep", lambda seconds: None)
+    probes = ["rev"] * 4
+    monkeypatch.setattr(gate_module, "probe_revision", lambda timeout: probes.pop())
+    with pytest.raises(IndexError):
+        gate_module.main([])
+    assert scripts == [nft_script("closed")] * 3 + [nft_script("open")] * 2
+    assert capsys.readouterr().out == "appliance-gate: closed\nappliance-gate: open\n"

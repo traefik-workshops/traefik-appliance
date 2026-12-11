@@ -112,6 +112,9 @@ pkgs.testers.runNixOSTest (
           appliance.succeed("systemctl start appliance-gate.service")
           client.wait_until_succeeds(f"curl -sf --max-time 3 http://{ip}/", timeout=20)
           assert appliance.succeed("systemctl show -p StartLimitIntervalUSec --value appliance-gate.service").strip() == "0"
+          appliance.succeed("systemctl reload nftables.service")
+          appliance.wait_until_succeeds("nft list chain inet appliance gate | grep -qw accept", timeout=10)
+          client.succeed(f"curl -sf --max-time 3 http://{ip}/")
 
       with subtest("static-change"):
           pid = main_pid()

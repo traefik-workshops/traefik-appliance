@@ -43,8 +43,12 @@ def nft_script(state: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def apply_state(state: str) -> None:
+def write_rules(state: str) -> None:
     subprocess.run(["nft", "-f", "-"], input=nft_script(state), text=True, check=True)
+
+
+def apply_state(state: str) -> None:
+    write_rules(state)
     print(f"appliance-gate: {state}", flush=True)
 
 
@@ -61,6 +65,9 @@ def main(argv: list[str] | None = None) -> int:
         ok = probe_revision(PROBE_TIMEOUT_S) is not None
         if gate.observe(ok):
             apply_state(gate.state)
+        else:
+            # A reload of nftables.service writes the gate chain again, closed.
+            write_rules(gate.state)
         next_tick += INTERVAL_S
         time.sleep(max(0.0, next_tick - time.monotonic()))
 
