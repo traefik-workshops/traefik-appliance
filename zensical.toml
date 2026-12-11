@@ -20,9 +20,12 @@ nav = [
   { "Examples" = "examples/README.md" },
   { "Operations" = "operations.md" },
 ]
+extra_css = ["assets/stylesheets/extra.css"]
 
 [project.theme]
 language = "en"
+logo = "assets/images/logo-small.png"
+favicon = "assets/images/favicon.png"
 features = [
   "content.code.copy",
   "navigation.footer",

@@ -1,0 +1,30 @@
+/*
+ * Styles on top of the default Zensical theme, registered in
+ * zensical.toml. Settings that zensical.toml can express stay there.
+ */
+
+/* Logo ------------------------------------------------------------------- */
+
+/* The theme gives the logo 24px; the gopher needs 36px to read. The
+   button keeps the 48px height of the header. */
+.md-header__button.md-logo {
+  padding: 0.1rem;
+}
+
+.md-header__button.md-logo img {
+  height: 1.8rem;
+}
+
+/* Below 1220px the theme hides the header logo and shows it only in the
+   navigation drawer; keep the gopher next to the site name there too,
+   after the menu button. */
+@media screen and (max-width: 76.234375em) {
+  .md-header__button.md-logo {
+    display: block;
+    margin-left: 0;
+  }
+
+  .md-header__button[for="__drawer"] {
+    order: -1;
+  }
+}
