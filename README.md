@@ -43,8 +43,10 @@ balancer, use OpenTofu: see [Deploy on Nutanix AHV](docs/nutanix.md).
 1. Download the qcow2 file of a
    [release](https://github.com/traefik-workshops/traefik-appliance/releases).
    Compare its SHA-256 with the file `SHA256SUMS` of the release.
-2. Make a Git repository with a static file and a dynamic file. Start from
-   [the example repository](docs/examples/config-repo).
+2. Make a Git repository. Copy `static/traefik.yaml` and `dynamic/app.yaml`
+   from [the example repository](docs/examples/config-repo), and replace the
+   server addresses. Add your certificates later: see
+   [Certificates](docs/certificates.md).
 3. Write the cloud-init document. This is the smallest document:
 
    ```yaml
@@ -70,11 +72,13 @@ balancer, use OpenTofu: see [Deploy on Nutanix AHV](docs/nutanix.md).
 6. Start the VM. The appliance syncs the repository, starts Traefik, and opens
    the gate when Traefik answers.
 
-The router of the example repository uses the middleware `appliance@file`. Thus
-each response tells you which commit the VM serves:
+The router of the example uses the middleware `appliance@file`. Thus each
+response tells you which commit the VM serves. Until you add your certificate,
+Traefik serves its default certificate, so this check uses `-k`:
 
 ```sh
-curl -sI https://app.example.org/ | grep -i '^x-appliance-config-revision'
+curl -skI --resolve app.example.org:443:<VM address> https://app.example.org/ \
+  | grep -i '^x-appliance-config-revision'
 ```
 
 ## 🔄 How it works
