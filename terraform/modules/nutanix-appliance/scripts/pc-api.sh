@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # The calls to the Prism Central v4 API that lb-wait.sh, drain.sh and the
 # lb-session.sh of the module nutanix-flow-lb share.
-# Source it after the check of the NUTANIX_* variables.
+# Define log before you source it, then call require for each variable that
+# the script needs.
 #
 # Environment: NUTANIX_ENDPOINT, NUTANIX_PORT (9440), NUTANIX_USERNAME,
 # NUTANIX_PASSWORD, NUTANIX_INSECURE (false), LB_BACKOFF (5),
-# LB_PAGE_LIMIT (100), LB_MAX_PAGES (50).
+# LB_TASK_POLL (3), LB_PAGE_LIMIT (100), LB_MAX_PAGES (50).
 
 # shellcheck disable=SC2034 # the scripts that source this file use these paths
 SESSIONS=/api/networking/v4.4/config/load-balancer-sessions
