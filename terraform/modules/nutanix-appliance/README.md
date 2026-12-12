@@ -16,9 +16,9 @@ module "appliance" {
   source = "../../modules/nutanix-appliance"
 
   name              = "edge"
-  appliance_version = "v0.1.0-alpha.3"
+  appliance_version = "v0.1.0-alpha.4"
   image = {
-    url    = "https://github.com/traefik-workshops/traefik-appliance/releases/download/v0.1.0-alpha.3/traefik-appliance-0.1.0-alpha.3-x86_64.qcow2"
+    url    = "https://github.com/traefik-workshops/traefik-appliance/releases/download/v0.1.0-alpha.4/traefik-appliance-0.1.0-alpha.4-x86_64.qcow2"
     sha256 = "<sha256 from SHA256SUMS of the release>"
   }
   cluster_ext_id  = "<cluster>"

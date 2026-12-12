@@ -27,7 +27,7 @@ data "nutanix_subnet_v2" "appliance" {
 }
 
 module "lb" {
-  source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-flow-lb?ref=v0.1.0-alpha.3"
+  source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-flow-lb?ref=v0.1.0-alpha.4"
 
   name       = "edge"
   vpc_ext_id = data.nutanix_subnet_v2.appliance.vpc_reference
@@ -41,12 +41,12 @@ module "lb" {
 }
 
 module "appliance" {
-  source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-appliance?ref=v0.1.0-alpha.3"
+  source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-appliance?ref=v0.1.0-alpha.4"
 
   name              = "edge"
-  appliance_version = "v0.1.0-alpha.3"
+  appliance_version = "v0.1.0-alpha.4"
   image = {
-    url    = "https://github.com/traefik-workshops/traefik-appliance/releases/download/v0.1.0-alpha.3/traefik-appliance-0.1.0-alpha.3-x86_64.qcow2"
+    url    = "https://github.com/traefik-workshops/traefik-appliance/releases/download/v0.1.0-alpha.4/traefik-appliance-0.1.0-alpha.4-x86_64.qcow2"
     sha256 = "<sha256 of the qcow2, from SHA256SUMS of the release>"
   }
   vm_count        = 2

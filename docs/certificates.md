@@ -7,13 +7,14 @@ certificates, in one of these ways:
 
 | Method | Where the private key lives | How you rotate it | What it needs | Status |
 | --- | --- | --- | --- | --- |
-| [SOPS in Git](#sops-in-git) | Encrypted in Git. Decrypted on the VM disk. The age key is in the cloud-init document. | A commit. No new VM. | An age key pair and the `sops` command. A release after `v0.1.0-alpha.3`. | Available on `main` |
+| [SOPS in Git](#sops-in-git) | Encrypted in Git. Decrypted on the VM disk. The age key is in the cloud-init document. | A commit. No new VM. | An age key pair and the `sops` command. `v0.1.0-alpha.4` or later. | Available |
 | [cloud-init `write_files`](#cloud-init-write_files) | In the cloud-init document, and on the VM disk. | New VMs. | No extra tool. | Available |
 | [Plain PEM in Git](#plain-pem-in-git) | In clear text in Git, and on the VM disk. | A commit. | No extra tool. | Not recommended |
 | [Traefik Hub `distributedAcme` with Vault](#traefik-hub-distributedacme-with-vault) | In HashiCorp Vault. | Automatic renewal. | A Hub token, Vault, and an ACME certificate authority (CA). | Planned |
 
 Use SOPS when you can. Use `write_files` for a long-lived certificate, such as
-one from a private CA, or on `v0.1.0-alpha.3`, which has no SOPS support.
+one from a private CA, or on a release before `v0.1.0-alpha.4`, which has no
+SOPS support.
 
 ## SOPS in Git
 
