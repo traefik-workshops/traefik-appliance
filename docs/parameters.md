@@ -93,8 +93,8 @@ route to the Hub platform.
 | `config.git.sops.age_key` | none | `AGE-SECRET-KEY-1...` | The age key that decrypts the SOPS files of the repository. See below. |
 
 `config.git.sops.age_key` takes a post-quantum key (`AGE-SECRET-KEY-PQ-1...`)
-or an X25519 key (`AGE-SECRET-KEY-1...`), and needs a release after
-`v0.1.0-alpha.3`. See [SOPS in Git](certificates.md#sops-in-git).
+or an X25519 key (`AGE-SECRET-KEY-1...`), and needs `v0.1.0-alpha.4` or later.
+See [SOPS in Git](certificates.md#sops-in-git).
 
 ### Traefik
 

@@ -28,7 +28,7 @@ terraform {
 provider "nutanix" {}
 
 variable "appliance_version" {
-  description = "The appliance version, without the v of the tag, for example 0.1.0-alpha.3."
+  description = "The appliance version, without the v of the tag, for example 0.1.0-alpha.4."
   type        = string
 }
 
@@ -53,7 +53,7 @@ data "nutanix_subnet_v2" "appliance" {
 }
 
 module "lb" {
-  source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-flow-lb?ref=v0.1.0-alpha.3"
+  source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-flow-lb?ref=v0.1.0-alpha.4"
 
   name       = "edge"
   vpc_ext_id = data.nutanix_subnet_v2.appliance.vpc_reference
@@ -65,7 +65,7 @@ module "lb" {
 }
 
 module "appliance" {
-  source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-appliance?ref=v0.1.0-alpha.3"
+  source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-appliance?ref=v0.1.0-alpha.4"
 
   name              = "edge"
   appliance_version = "v${var.appliance_version}"

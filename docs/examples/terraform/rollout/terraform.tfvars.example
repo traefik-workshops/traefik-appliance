@@ -1,4 +1,4 @@
 # Copy this file to terraform.tfvars. To roll out a new version, change both
 # values to the values of the new release, then run tofu apply.
-appliance_version = "0.1.0-alpha.3"
+appliance_version = "0.1.0-alpha.4"
 image_sha256      = "<sha256 of the qcow2, from SHA256SUMS of the release>"

@@ -18,7 +18,7 @@ key.
 | [static-network.yaml](cloud-config/static-network.yaml) | A static address, DNS servers, an extra route and NTP servers. |
 | [git-ssh.yaml](cloud-config/git-ssh.yaml) | Git over SSH with a deploy key. |
 | [http-proxy-ca-bundle.yaml](cloud-config/http-proxy-ca-bundle.yaml) | An HTTP proxy for Git, and a private certificate authority (CA). |
-| [sops-age-key.yaml](cloud-config/sops-age-key.yaml) | The age key that decrypts the SOPS files in Git. Needs a release after `v0.1.0-alpha.3`. |
+| [sops-age-key.yaml](cloud-config/sops-age-key.yaml) | The age key that decrypts the SOPS files in Git. Needs `v0.1.0-alpha.4` or later. |
 | [tls-files.yaml](cloud-config/tls-files.yaml) | A certificate and its private key in `write_files`. |
 | [all-parameters.yaml](cloud-config/all-parameters.yaml) | Every parameter in one document. |
 
@@ -58,10 +58,10 @@ commit must follow.
 ## OpenTofu
 
 Each directory is a small OpenTofu root module that uses the modules of the
-release `v0.1.0-alpha.3` from GitHub:
+release `v0.1.0-alpha.4` from GitHub:
 
 ```hcl
-source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-appliance?ref=v0.1.0-alpha.3"
+source = "github.com/traefik-workshops/traefik-appliance//terraform/modules/nutanix-appliance?ref=v0.1.0-alpha.4"
 ```
 
 | Directory | Shows |

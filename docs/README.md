@@ -9,8 +9,7 @@ Git repository. OpenTofu modules deploy a set of these VMs on Nutanix AHV
 behind a Flow load balancer.
 
 The project is an alpha, and Nutanix AHV is the only tested platform. These
-pages follow the `main` branch, which can be ahead of the last release: SOPS
-support, for example, is not in `v0.1.0-alpha.3`. The
+pages follow the `main` branch, which can be ahead of the last release. The
 [release notes](https://github.com/traefik-workshops/traefik-appliance/releases)
 list the commits of each version.
 
