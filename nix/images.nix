@@ -1,16 +1,16 @@
 {
   traefik-hub = {
     imageName = "ghcr.io/traefik/traefik-hub";
-    finalImageTag = "v3.21.14";
-    imageDigest = "sha256:33056ee89062e9f3feb0a4913df7f967bc752c126b2e1049011c85b93af4ab36";
-    hash = "sha256-0pd5ooj44T9tlpgVqslLI2+12sRWqkft78MWuOjFvtU=";
+    finalImageTag = "v3.21.15";
+    imageDigest = "sha256:985915253b149e3d44b55633abb8c666b9c964f5fd55f473ff8aad9305eb1e12";
+    hash = "sha256-pJIQbO2OxFPSBSC4doz3666M9A/VFqWp2NYXpS5HGlU=";
     binary = "traefik-hub";
   };
   traefik = {
     imageName = "docker.io/library/traefik";
-    finalImageTag = "v3.8.1";
-    imageDigest = "sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a";
-    hash = "sha256-pHnndF+Sd7f+D7RO6RNhHsvHafDOOOUO/s6gL7RaC/8=";
+    finalImageTag = "v3.8.2";
+    imageDigest = "sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267";
+    hash = "sha256-8AM2mGWhmdlM6g2ex5vkRmAYVHhJRABQuVu4bTW2I7Q=";
     binary = "usr/local/bin/traefik";
   };
   git-sync = {
